@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Mat Kampüs</string>
+    <string name="widget_today_name">Mat Kampüs · Bugün</string>
+    <string name="widget_today_desc">Hava durumu, sıradaki ders ve günün tam menüsü</string>
+    <string name="widget_schedule_name">Mat Kampüs · Ders programı</string>
+    <string name="widget_schedule_desc">Kareli haftalık ders programı</string>
+</resources>

@@ -1,0 +1,449 @@
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
+
+package com.example.myapplication.ui
+
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.background
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Tab
+import androidx.compose.material3.ScrollableTabRow
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.example.myapplication.Dish
+import com.example.myapplication.GUN_KISA
+import com.example.myapplication.MenuRepo
+import com.example.myapplication.Store
+import com.example.myapplication.trShort
+import com.example.myapplication.ui.theme.FavColor
+import com.example.myapplication.hm
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.time.LocalDate
+import java.time.LocalTime
+import java.util.Date
+import java.util.Locale
+
+private val SVC_KEYS = listOf("sabah", "ogle", "aksam", "vegan")
+private val SVC_NAMES = listOf("Kahvaltı", "Öğle", "Akşam", "Vegan")
+
+@Composable
+fun MenuScreen() {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val today = LocalDate.now()
+    var sel by remember { mutableStateOf(today) }
+    val initialSvc = remember {
+        val m = LocalTime.now().let { it.hour * 60 + it.minute }
+        when {
+            m < MenuRepo.hours(today.toString(), "sabah").second -> 0
+            m < MenuRepo.hours(today.toString(), "ogle").second -> 1
+            else -> 2
+        }
+    }
+    // Son sayfa: BAM · City (yapım aşamasında)
+    val svcPager = rememberPagerState(initialPage = initialSvc, pageCount = { SVC_KEYS.size + 1 })
+    val swipe = Store.settings.swipeNav
+    val dates = remember(today) { (-3..20).map { today.plusDays(it.toLong()) } }
+    val rowState = rememberLazyListState(initialFirstVisibleItemIndex = 2)
+
+    Column(Modifier.fillMaxSize()) {
+        Box(Modifier.padding(start = 16.dp, end = 12.dp, top = 16.dp)) {
+            val last = if (MenuRepo.lastRefresh == 0L) "henüz güncellenmedi"
+            else "güncellendi " + SimpleDateFormat("d MMM HH:mm", Locale("tr")).format(Date(MenuRepo.lastRefresh))
+            ScreenHeader(
+                "Yemekhane",
+                if (MenuRepo.refreshing) "Beytepe · indiriliyor ${MenuRepo.progress}" else "Beytepe · $last"
+            ) {
+                if (MenuRepo.refreshing) {
+                    CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.5.dp)
+                    Spacer(Modifier.width(12.dp))
+                } else {
+                    IconButton(onClick = {
+                        val app = ctx.applicationContext
+                        scope.launch(Dispatchers.IO) { MenuRepo.refresh(app, true) }
+                    }) { AppIcon(Ic.REFRESH) }
+                }
+            }
+        }
+        MenuRepo.lastError?.let {
+            Text(
+                it,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(horizontal = 20.dp)
+            )
+        }
+        LazyRow(
+            state = rowState,
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            items(dates) { d ->
+                val selected = d == sel
+                val dm = MenuRepo.days[d.toString()]
+                val hasMenu = dm?.isEmpty == false
+                val hasFav = dm != null && dm.services.values.any { sv -> sv.dishes.any { Store.isFavorite(it.name) } }
+                Card(
+                    onClick = { sel = d },
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (selected) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.surfaceContainer,
+                        contentColor = if (selected) MaterialTheme.colorScheme.onPrimary
+                        else MaterialTheme.colorScheme.onSurface
+                    )
+                ) {
+                    Column(
+                        Modifier
+                            .width(52.dp)
+                            .padding(vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            if (d == today) "Bugün" else GUN_KISA[d.dayOfWeek.value - 1],
+                            style = MaterialTheme.typography.labelSmall
+                        )
+                        Text("${d.dayOfMonth}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Box(Modifier.height(14.dp), contentAlignment = Alignment.Center) {
+                            when {
+                                hasFav -> AppIcon(Ic.HEART_FILL, size = 11.dp, tint = if (selected) MaterialTheme.colorScheme.onPrimary else FavColor)
+                                hasMenu -> Text("•", style = MaterialTheme.typography.labelSmall)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        val tabNames = SVC_NAMES + "BAM · City"
+        val indicatorColor = MaterialTheme.colorScheme.primary
+        ScrollableTabRow(
+            selectedTabIndex = svcPager.currentPage,
+            edgePadding = 8.dp,
+            indicator = { positions ->
+                // Çizgi parmakla birlikte kayar: mevcut sayfa + kaydırma oranı
+                if (positions.isNotEmpty()) {
+                    val pos = (svcPager.currentPage + svcPager.currentPageOffsetFraction)
+                        .coerceIn(0f, (positions.size - 1).toFloat())
+                    val i0 = kotlin.math.floor(pos).toInt()
+                    val i1 = (i0 + 1).coerceAtMost(positions.size - 1)
+                    val f = pos - i0
+                    val left = androidx.compose.ui.unit.lerp(positions[i0].left, positions[i1].left, f)
+                    val width = androidx.compose.ui.unit.lerp(positions[i0].width, positions[i1].width, f)
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .wrapContentSize(Alignment.BottomStart)
+                            .offset(x = left)
+                            .width(width)
+                            .height(3.dp)
+                            .background(indicatorColor, RoundedCornerShape(topStart = 3.dp, topEnd = 3.dp))
+                    )
+                }
+            }
+        ) {
+            tabNames.forEachIndexed { i, n ->
+                Tab(
+                    selected = svcPager.currentPage == i,
+                    onClick = { scope.launch { svcPager.animateScrollToPage(i) } },
+                    text = { Text(n, maxLines = 1) }
+                )
+            }
+        }
+        HorizontalPager(
+            state = svcPager,
+            userScrollEnabled = swipe,
+            modifier = Modifier.fillMaxSize(),
+            verticalAlignment = Alignment.Top
+        ) { svc ->
+            if (svc >= SVC_KEYS.size) {
+                BamCityComingSoon()
+                return@HorizontalPager
+            }
+            val key = sel.toString()
+            val day = MenuRepo.days[key]
+            val service = day?.services?.get(SVC_KEYS[svc])
+            val (open, close) = MenuRepo.hours(key, SVC_KEYS[svc])
+            val nowMin = LocalTime.now().let { it.hour * 60 + it.minute }
+            LazyColumn(
+                Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                if (SVC_KEYS[svc] == "vegan") {
+                    item {
+                        Row(
+                            Modifier.padding(horizontal = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            AppIcon(Ic.LEAF, size = 16.dp, tint = MaterialTheme.colorScheme.primary)
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                "Vegan menü, normal yemekle aynı saatlerde seçenek olarak verilir.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                } else {
+                    item {
+                        Card(
+                            shape = RoundedCornerShape(18.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+                        ) {
+                            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    IconBadge(Ic.CLOCK, size = 34.dp)
+                                    Spacer(Modifier.width(12.dp))
+                                    Column(Modifier.weight(1f)) {
+                                        Text(
+                                            "${SVC_NAMES[svc]} · ${hm(open)} – ${hm(close)}",
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                        Text(
+                                            "Açılış ${hm(open)}, kapanış ${hm(close)}",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    if (sel == today) MealStatusPill(open, close, nowMin)
+                                }
+                                Text(
+                                    listOf("sabah" to "Kahvaltı", "ogle" to "Öğle", "aksam" to "Akşam").joinToString("   ") { (k, n) ->
+                                        val h = MenuRepo.hours(key, k)
+                                        "$n ${hm(h.first)}–${hm(h.second)}"
+                                    },
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+                }
+                val upcomingFavs = MenuRepo.days.entries
+                    .filter { it.key >= today.toString() }
+                    .sortedBy { it.key }
+                    .flatMap { (date, dm) ->
+                        dm.services.values.flatMap { it.dishes }.filter { Store.isFavorite(it.name) }
+                            .map { it.name }.distinct().map { date to it }
+                    }
+                    .take(3)
+                if (upcomingFavs.isNotEmpty()) {
+                    item {
+                        Card(
+                            shape = RoundedCornerShape(18.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+                        ) {
+                            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    AppIcon(Ic.HEART_FILL, size = 16.dp, tint = FavColor)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("Yaklaşan favorilerin", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                                }
+                                upcomingFavs.forEach { (date, name) ->
+                                    val ld = LocalDate.parse(date)
+                                    Text(
+                                        "$name · " + if (ld == today) "bugün" else ld.trShort(),
+                                        style = MaterialTheme.typography.bodyMedium
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+                when {
+                    day == null -> item {
+                        InfoText(
+                            if (MenuRepo.refreshing) "Menü indiriliyor…"
+                            else "Bu günün menüsü henüz indirilmedi. İnternet varken \"Güncelle\"ye bas."
+                        )
+                    }
+                    service == null || service.dishes.isEmpty() -> item { InfoText("Bu öğün için menü yok.") }
+                    else -> {
+                        item {
+                            val kcal = service.dishes.sumOf { it.kcal }
+                            if (kcal > 0) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    AppIcon(Ic.FLAME, size = 15.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(
+                                        "Toplam $kcal kcal (ekmek hariç)",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
+                        items(service.dishes) { d -> DishCard(d, key) }
+                    }
+                }
+                item {
+                    Text(
+                        "Puanın yanındaki (sayı) o günün oy sayısıdır; ~ işareti aynı yemeğin geçmiş ortalamasını gösterir. " +
+                            "Kalbe dokunarak yemeği favorilere ekleyebilirsin; favorin menüye girdiğinde bildirim gelir.\n" +
+                            "Kalorilere ekmek dahil değildir. Kaynak: beslenme.hacettepe.edu.tr",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 8.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun InfoText(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.bodyLarge,
+        textAlign = TextAlign.Center,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(24.dp)
+    )
+}
+
+@Composable
+private fun DishCard(d: Dish, date: String) {
+    Card(
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+    ) {
+        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconBadge(dishIcon(d.category), size = 40.dp)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                if (d.category != "KAHVALTI") {
+                    Text(
+                        d.category.lowercase(Locale("tr")).replaceFirstChar { it.titlecase(Locale("tr")) },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+                Text(
+                    d.name,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = if (d.isMain) FontWeight.Bold else FontWeight.SemiBold
+                )
+                val extra = buildList {
+                    if (d.kcal > 0) add("${d.kcal} kcal")
+                    if (d.allergens.isNotEmpty()) add("Alerjen: " + d.allergens.joinToString(", "))
+                }
+                if (extra.isNotEmpty()) {
+                    Text(
+                        extra.joinToString(" · "),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            RatingText(d, date)
+            val fav = Store.isFavorite(d.name)
+            IconButton(onClick = { Store.toggleFavorite(d.name) }) {
+                AppIcon(
+                    if (fav) Ic.HEART_FILL else Ic.HEART,
+                    size = 20.dp,
+                    tint = if (fav) FavColor else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
+/** BAM · City sekmesi: şimdilik "yapım aşamasında" tabelası. */
+@Composable
+private fun BamCityComingSoon() {
+    val stripeA = androidx.compose.ui.graphics.Color(0xFFF5B82E)
+    val stripeB = androidx.compose.ui.graphics.Color(0xFF1B1B1F)
+    Column(
+        Modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Card(
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            // Uyarı şeridi
+            androidx.compose.foundation.Canvas(
+                Modifier
+                    .fillMaxWidth()
+                    .height(18.dp)
+            ) {
+                drawRect(stripeB)
+                val w = 18.dp.toPx()
+                var x = -size.height
+                while (x < size.width + size.height) {
+                    val path = androidx.compose.ui.graphics.Path().apply {
+                        moveTo(x, size.height)
+                        lineTo(x + w / 2, size.height)
+                        lineTo(x + w / 2 + size.height, 0f)
+                        lineTo(x + size.height, 0f)
+                        close()
+                    }
+                    drawPath(path, stripeA)
+                    x += w
+                }
+            }
+            Column(
+                Modifier.padding(22.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                IconBadge(Ic.FOOD, size = 56.dp)
+                Text("BAM · City", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Pill("Yapım aşamasında", stripeA, stripeB)
+                Text(
+                    "Yakında burada BAM ve City'deki yemeklerin fiyatlarını, gramajlarını ve " +
+                        "fiyat/performans sıralamasını (fiyat, kalori ve protein başına) göreceksin.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}

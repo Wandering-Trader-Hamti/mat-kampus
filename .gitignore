@@ -1,0 +1,31 @@
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# --- Mat Kampüs ---
+# İMZA ANAHTARI: asla GitHub'a yüklenmez!
+/imza/
+*.jks
+*.keystore
+keystore.properties
+
+# APK dosyaları depoya değil, GitHub "Releases" sayfasına yüklenir
+*.apk
+*.aab
+/.idea/
+
+# Yerel çalışma dosyaları
+/Claude outputs/
+.kotlin
