@@ -21,7 +21,7 @@ object Backup {
             .put("version", 1)
             .put("createdAt", System.currentTimeMillis())
         val k = JSONObject()
-        for (key in listOf("courses", "slots", "events", "settings", "favorites")) {
+        for (key in listOf("courses", "slots", "events", "settings", "favorites", "cityFavs")) {
             kampus.getString(key, null)?.let { k.put(key, it) }
         }
         o.put("kampus", k)
@@ -84,6 +84,7 @@ object Backup {
         Store.reload(app)
         Journal.reload(app)
         NewsRepo.reload(app)
+        CityRepo.loadFavs(app)
         Scheduler.rescheduleAll(app)
     }
 

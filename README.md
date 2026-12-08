@@ -23,14 +23,16 @@
 - **Takvim:** sınav, ödev ve hatırlatıcılar; sınavdan bir gün önce ve o sabah bildirim
 - **Günlük:** derste işlenen konular ve tahta fotoğrafları
 - **Duyurular:** Matematik Bölümü duyuruları, yeni duyuru bildirimi
-- **Hava durumu:** Beytepe için 7 günlük tahmin; yağmur, kar ve ayaz uyarısı
+- **City:** City yemek alanındaki restoranların menü ve fiyatları; arama, etiket filtresi (tavuk, soslu, vejetaryen…), fiyata göre sıralama, favoriler
+- **Hava durumu:** Beytepe için 7 günlük ve saat saat tahmin; yağmur, kar ve ayaz uyarısı
 - **Widget'lar:** "Bugün" ve kareli "Ders programı" ana ekran widget'ları
 - Açık / koyu / AMOLED tema, özel vurgu rengi, alt menü ya da yan menü
 - Yedekle / geri yükle
+- Uygulama içinden geri bildirim ve hata bildirimi (hazır mail şablonuyla)
 
 ## Kurulum
 
-1. [Releases](../../releases/latest) sayfasından `MatKampus.apk` dosyasını indir.
+1. [Releases](../../releases/latest) sayfasından en yeni `MatKampus….apk` dosyasını indir.
 2. Dosyayı aç. Telefon "bilinmeyen kaynaklardan yükleme" izni isterse ver.
 3. Play Protect "tanınmayan uygulama" uyarısı gösterebilir; uygulama Play Store'da olmadığı için normaldir, **Yine de yükle** de.
 

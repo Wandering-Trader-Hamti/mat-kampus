@@ -24,6 +24,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.composed
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -50,10 +54,14 @@ import androidx.compose.ui.unit.dp
 /** Turda vurgulanacak öğelerin ekrandaki yerleri */
 object TourTargets {
     val rects = mutableStateMapOf<String, Rect>()
+    /** Turun o an gösterdiği hedef (yan menü, sekme adımlarında kendini açar) */
+    var active by mutableStateOf<String?>(null)
 }
 
-fun Modifier.tourTarget(key: String): Modifier = onGloballyPositioned {
-    TourTargets.rects[key] = it.boundsInRoot()
+/** Ekrandan kalkan öğenin eski konumu silinir, böylece tur boşluğu göstermez */
+fun Modifier.tourTarget(key: String): Modifier = composed {
+    DisposableEffect(key) { onDispose { TourTargets.rects.remove(key) } }
+    onGloballyPositioned { TourTargets.rects[key] = it.boundsInRoot() }
 }
 
 private data class TourStep(val target: String?, val title: String, val text: String)
@@ -66,10 +74,6 @@ private val TOUR = listOf(
     TourStep(
         "tab0", "Ana Sayfa",
         "Günün özeti: hava durumu, bugünkü derslerin, yemekhane menüsü ve yaklaşan sınavların."
-    ),
-    TourStep(
-        "weather", "Hava durumu",
-        "Kartı sağa kaydırarak önümüzdeki günlerin tahminini gör. Yağmur, kar ya da ayaz varsa bir gün önceden bildirim gelir."
     ),
     TourStep(
         "tab1", "Program",
@@ -92,6 +96,10 @@ private val TOUR = listOf(
         "Matematik Bölümü'nün duyuruları kendiliğinden gelir. Yeni bir duyuru çıkınca bildirim alırsın."
     ),
     TourStep(
+        "weather", "Hava durumu",
+        "Kartı sağa kaydırarak önümüzdeki günlerin tahminini gör, dokunarak saat saat tahmini aç. Yağmur, kar ya da ayaz varsa bir gün önceden bildirim gelir."
+    ),
+    TourStep(
         "settings", "Ayarlar",
         "Tema (AMOLED dahil), vurgu rengi, menü tipi, bildirim saatleri ve verilerin ne sıklıkla güncelleneceği burada."
     ),
@@ -105,6 +113,8 @@ private val TOUR = listOf(
 fun TourOverlay(onFinish: () -> Unit) {
     var step by remember { mutableIntStateOf(0) }
     val s = TOUR[step]
+    LaunchedEffect(s.target) { TourTargets.active = s.target }
+    DisposableEffect(Unit) { onDispose { TourTargets.active = null } }
     val rect = s.target?.let { TourTargets.rects[it] }
     val density = LocalDensity.current
     val pad = with(density) { 8.dp.toPx() }

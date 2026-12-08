@@ -28,6 +28,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -123,6 +124,19 @@ fun KampusApp() {
     if (Store.settings.navStyle == 1) {
         val drawer = rememberDrawerState(DrawerValue.Closed)
         BackHandler(enabled = drawer.isOpen) { scope.launch { drawer.close() } }
+        // Tanıtım turu: sekme adımlarında yan menüyü açıp ilgili satırı göster
+        val tourStep = TourTargets.active
+        var tourOpened by remember { mutableStateOf(false) }
+        LaunchedEffect(tourStep) {
+            val wantOpen = tourStep?.startsWith("tab") == true
+            if (wantOpen) {
+                tourOpened = true
+                drawer.open()
+            } else if (tourOpened) {
+                tourOpened = false
+                drawer.close()
+            }
+        }
         ModalNavigationDrawer(
             drawerState = drawer,
             // Kaydırma açıkken sayfalar arası kaydırmayla çakışmasın diye yalnızca ilk sayfada soldan çekilir
@@ -145,7 +159,9 @@ fun KampusApp() {
                                 go(i)
                                 scope.launch { drawer.close() }
                             },
-                            modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
+                            modifier = Modifier
+                                .padding(NavigationDrawerItemDefaults.ItemPadding)
+                                .tourTarget("tab$i")
                         )
                     }
                     HorizontalDivider(Modifier.padding(horizontal = 28.dp, vertical = 8.dp))

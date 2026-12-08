@@ -1,0 +1,283 @@
+@file:OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
+
+package com.example.myapplication.ui
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.example.myapplication.CityItem
+import com.example.myapplication.CityRepo
+import com.example.myapplication.ui.theme.FavColor
+import java.text.Collator
+import java.util.Locale
+
+private val SORTS = listOf("Restorana göre", "Ucuzdan pahalıya", "Pahalıdan ucuza", "A'dan Z'ye")
+private val MINOR = setOf("icecek", "ekstra")
+
+private sealed interface CityRow {
+    data class Rest(val name: String, val note: String) : CityRow
+    data class Section(val name: String) : CityRow
+    data class Food(val item: CityItem) : CityRow
+}
+
+/** BAM · City sekmesi: City restoranlarının menü ve fiyatları; arama, etiket filtresi, sıralama, hata bildirimi */
+@Composable
+fun CityScreen() {
+    val ctx = LocalContext.current
+    remember(ctx) { CityRepo.init(ctx) } // menü assets/city.json'dan bir kez okunur
+    var query by rememberSaveable { mutableStateOf("") }
+    var rest by rememberSaveable { mutableStateOf<String?>(null) }
+    var sort by rememberSaveable { mutableStateOf(0) }
+    var showFilters by rememberSaveable { mutableStateOf(false) }
+    var hideMinor by rememberSaveable { mutableStateOf(true) }
+    var onlyFav by rememberSaveable { mutableStateOf(false) }
+    val tags = remember { mutableStateListOf<String>() }
+    var report by remember { mutableStateOf<CityItem?>(null) }
+    var reportRest by remember { mutableStateOf<String?>(null) }
+    var reportGeneral by remember { mutableStateOf(false) }
+
+    val tr = Locale.forLanguageTag("tr")
+    val collator = remember { Collator.getInstance(tr) }
+    val q = query.trim().lowercase(tr)
+    val wantsMinor = tags.any { it in MINOR }
+    val filtered = CityRepo.items.filter {
+        (rest == null || it.rest == rest) &&
+            (!onlyFav || CityRepo.isFav(it)) &&
+            tags.all { t -> t in it.tags } &&
+            (!hideMinor || wantsMinor || it.tags.none { t -> t in MINOR }) &&
+            (q.isEmpty() || it.name.lowercase(tr).contains(q) || it.desc.lowercase(tr).contains(q) ||
+                it.rest.lowercase(tr).contains(q) || it.tags.any { t -> CityRepo.tagName(t).lowercase(tr).contains(q) })
+    }
+    val rows: List<CityRow> = when (sort) {
+        0 -> buildList {
+            CityRepo.restaurants.forEach { r ->
+                val its = filtered.filter { it.rest == r.name }
+                if (its.isNotEmpty()) {
+                    add(CityRow.Rest(r.name, r.note))
+                    its.groupBy { it.section }.forEach { (sec, list) ->
+                        add(CityRow.Section(sec))
+                        list.forEach { add(CityRow.Food(it)) }
+                    }
+                }
+            }
+        }
+        1 -> filtered.sortedWith(compareBy<CityItem> { it.price }.thenBy<CityItem, String>(collator) { it.name }).map { CityRow.Food(it) }
+        2 -> filtered.sortedWith(compareByDescending<CityItem> { it.price }.thenBy<CityItem, String>(collator) { it.name }).map { CityRow.Food(it) }
+        else -> filtered.sortedWith(compareBy<CityItem, String>(collator) { it.name }).map { CityRow.Food(it) }
+    }
+
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    placeholder = { Text("Yemek, restoran ya da etiket ara") },
+                    leadingIcon = { AppIcon(Ic.SEARCH, size = 20.dp) },
+                    trailingIcon = {
+                        if (query.isNotEmpty()) TextButton(onClick = { query = "" }) { Text("Sil") }
+                    },
+                    singleLine = true,
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FilterChip(
+                        selected = onlyFav,
+                        onClick = { onlyFav = !onlyFav },
+                        leadingIcon = { AppIcon(if (onlyFav) Ic.HEART_FILL else Ic.HEART, size = 16.dp, tint = if (onlyFav) FavColor else MaterialTheme.colorScheme.onSurfaceVariant) },
+                        label = { Text("Favorilerim (${CityRepo.favs.size})") }
+                    )
+                    FilterChip(selected = rest == null, onClick = { rest = null }, label = { Text("Tümü") })
+                    CityRepo.restaurants.forEach { r ->
+                        FilterChip(selected = rest == r.name, onClick = { rest = if (rest == r.name) null else r.name }, label = { Text(r.name) })
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    AppIcon(Ic.SORT, size = 16.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.width(6.dp))
+                    Text("Sırala", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    SORTS.forEachIndexed { i, s ->
+                        FilterChip(selected = sort == i, onClick = { sort = i }, label = { Text(s) })
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = { showFilters = !showFilters }) {
+                        AppIcon(Ic.FILTER, size = 18.dp)
+                        Spacer(Modifier.width(6.dp))
+                        Text(if (tags.isEmpty()) "Filtreler" else "Filtreler (${tags.size})")
+                    }
+                    if (tags.isNotEmpty()) TextButton(onClick = { tags.clear() }) { Text("Temizle") }
+                    Spacer(Modifier.weight(1f))
+                    FilterChip(
+                        selected = hideMinor,
+                        onClick = { hideMinor = !hideMinor },
+                        label = { Text("İçecekleri gizle") }
+                    )
+                }
+                AnimatedVisibility(showFilters) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        CityRepo.tags.forEach { (id, label) ->
+                            val on = id in tags
+                            FilterChip(
+                                selected = on,
+                                onClick = { if (on) tags.remove(id) else tags.add(id) },
+                                label = { Text(label) }
+                            )
+                        }
+                    }
+                }
+                Text(
+                    "${filtered.size} sonuç",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        if (filtered.isEmpty()) {
+            item {
+                Text(
+                    if (onlyFav && CityRepo.favs.isEmpty()) "Henüz favorin yok. Beğendiğin yemeklerin yanındaki kalbe dokun."
+                    else "Aradığın yemek bulunamadı. Filtreleri temizlemeyi dene.",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(vertical = 24.dp)
+                )
+            }
+        }
+        items(rows) { row ->
+            when (row) {
+                is CityRow.Rest -> Column(Modifier.padding(top = 10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconBadge(Ic.FOOD, size = 34.dp)
+                        Spacer(Modifier.width(10.dp))
+                        Text(row.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                        IconButton(onClick = { reportRest = row.name; reportGeneral = true }) {
+                            AppIcon(Ic.FLAG, size = 18.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                    if (row.note.isNotEmpty()) {
+                        Text(row.note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                is CityRow.Section -> Text(
+                    row.name,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(start = 4.dp, top = 6.dp)
+                )
+                is CityRow.Food -> FoodCard(
+                    row.item,
+                    showRest = sort != 0,
+                    fav = CityRepo.isFav(row.item),
+                    onFav = { CityRepo.toggleFav(ctx, row.item) }
+                ) { report = row.item }
+            }
+        }
+        item {
+            Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { reportRest = rest; reportGeneral = true }, modifier = Modifier.fillMaxWidth()) {
+                    AppIcon(Ic.FLAG, size = 18.dp)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Listede olmayan yemek ya da yanlış bilgi bildir")
+                }
+                Text(
+                    "Fiyatlar City'deki menü panolarından alındı (${CityRepo.updated.split("-").reversed().joinToString(".")}); " +
+                        "o günden sonra değişmiş olabilir. Yanlış bir şey görürsen yemeğin yanındaki bayrağa dokun.\n" +
+                        "BAM menüleri yakında eklenecek.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+
+    report?.let { FoodFeedbackDialog(it, null) { report = null } }
+    if (reportGeneral) FoodFeedbackDialog(null, reportRest) { reportGeneral = false }
+}
+
+@Composable
+private fun FoodCard(item: CityItem, showRest: Boolean, fav: Boolean, onFav: () -> Unit, onReport: () -> Unit) {
+    Card(
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+    ) {
+        Row(Modifier.padding(start = 14.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                if (showRest) {
+                    Text(
+                        "${item.rest} · ${item.section}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+                Text(item.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                if (item.desc.isNotEmpty()) {
+                    Text(item.desc, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                val tagText = item.tags.filter { t -> t != "ekstra" }.joinToString(" · ") { t -> CityRepo.tagName(t) }
+                if (tagText.isNotEmpty()) {
+                    Text(tagText, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            Spacer(Modifier.width(8.dp))
+            Column(horizontalAlignment = Alignment.End) {
+                Text("${item.price} ₺", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                item.menu?.let { m ->
+                    Text("menü $m ₺", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            IconButton(onClick = onFav, modifier = Modifier.size(40.dp)) {
+                AppIcon(
+                    if (fav) Ic.HEART_FILL else Ic.HEART,
+                    size = 19.dp,
+                    tint = if (fav) FavColor else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            IconButton(onClick = onReport, modifier = Modifier.padding(end = 4.dp).size(40.dp)) {
+                AppIcon(Ic.FLAG, size = 18.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}

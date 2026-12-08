@@ -60,6 +60,7 @@ import com.example.myapplication.REFRESH_LABELS
 import com.example.myapplication.Notifier
 import com.example.myapplication.Scheduler
 import com.example.myapplication.Settings
+import com.example.myapplication.CHANGELOG
 import com.example.myapplication.Store
 import com.example.myapplication.WeatherRepo
 import com.example.myapplication.fmt1
@@ -77,6 +78,7 @@ fun SettingsScreen(onBack: () -> Unit, onReplayTour: () -> Unit) {
     var name by remember { mutableStateOf(s.name) }
     var showPicker by remember { mutableStateOf(false) }
     var showNotes by remember { mutableStateOf(false) }
+    var showFeedback by remember { mutableStateOf(false) }
     val sysDark = isSystemInDarkTheme()
 
     fun update(f: (Settings) -> Settings) {
@@ -327,7 +329,7 @@ fun SettingsScreen(onBack: () -> Unit, onReplayTour: () -> Unit) {
         BackupCard()
 
         SectionCard("Yama notları", Ic.BOOK, "Tümü", { showNotes = true }) {
-            val r = com.example.myapplication.CHANGELOG.first()
+            val r = CHANGELOG.first()
             Text(
                 "Sürüm ${r.name} · ${r.date}",
                 style = MaterialTheme.typography.labelLarge,
@@ -350,6 +352,17 @@ fun SettingsScreen(onBack: () -> Unit, onReplayTour: () -> Unit) {
             },
             modifier = Modifier.fillMaxWidth()
         ) { Text("Tanıtımı tekrar izle") }
+
+        SectionCard("Geri bildirim", Ic.MAIL) {
+            Text(
+                "Bir hata mı buldun, önerin mi var? Konuyu seç; mail uygulaman hazır bir mesajla açılır, sen sadece mesajını yaz.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            OutlinedButton(onClick = { showFeedback = true }, modifier = Modifier.fillMaxWidth()) {
+                Text("Geri bildirim gönder")
+            }
+        }
 
         SectionCard("Emeği geçenler", Ic.HEART) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -403,7 +416,7 @@ fun SettingsScreen(onBack: () -> Unit, onReplayTour: () -> Unit) {
         }
 
         Text(
-            "Mat Kampüs · Sürüm 2.7",
+            "Mat Kampüs · Sürüm ${CHANGELOG.first().name}",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(4.dp)
@@ -412,6 +425,7 @@ fun SettingsScreen(onBack: () -> Unit, onReplayTour: () -> Unit) {
     }
 
     if (showNotes) PatchNotesScreen { showNotes = false }
+    if (showFeedback) GeneralFeedbackDialog { showFeedback = false }
 
     if (showPicker) {
         ColorPickerDialog(

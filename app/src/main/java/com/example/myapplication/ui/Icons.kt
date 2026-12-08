@@ -28,7 +28,7 @@ enum class Ic {
     EXAM, HOMEWORK, BELL, CLOCK, FLAME, PIN, STAR, CHEVRON_L, CHEVRON_R, PLUS, REFRESH,
     HEART, HEART_FILL, PALETTE, BOOK, MEGAPHONE, TAG, IMAGE, INSTA, CLIPBOARD, TRASH, BACK, EXTERNAL,
     SUN, MOON, CLOUD, PARTLY, PARTLY_NIGHT, DRIZZLE, RAIN, HEAVY_RAIN, SHOWER, SLEET, SNOW, SNOWFLAKE,
-    STORM, FOG, WIND, DROP, THERMO
+    STORM, FOG, WIND, DROP, THERMO, FLAG, SEARCH, SORT, MAIL, FILTER
 }
 
 @Composable
@@ -299,6 +299,22 @@ private fun DrawScope.drawIc(ic: Ic, c: Color, c2: Color) {
             path { moveTo(14f, 4.5f); lineTo(19.5f, 4.5f); lineTo(19.5f, 10f) }
             line(19.5f, 4.5f, 11f, 13f)
             path { moveTo(17f, 13.5f); lineTo(17f, 19.5f); lineTo(4.5f, 19.5f); lineTo(4.5f, 7f); lineTo(10.5f, 7f) }
+        }
+        Ic.FLAG -> {
+            line(5.5f, 3.5f, 5.5f, 21f)
+            path { moveTo(5.5f, 4.5f); quadraticTo(9f, 2.5f, 12.5f, 4.5f); quadraticTo(16f, 6.5f, 19.5f, 4.5f); lineTo(19.5f, 13f); quadraticTo(16f, 15f, 12.5f, 13f); quadraticTo(9f, 11f, 5.5f, 13f) }
+        }
+        Ic.SEARCH -> { circle(10.5f, 10.5f, 6f); line(15f, 15f, 20f, 20f) }
+        Ic.SORT -> {
+            line(8f, 4.5f, 8f, 19.5f); path { moveTo(4.5f, 8f); lineTo(8f, 4.5f); lineTo(11.5f, 8f) }
+            line(16f, 4.5f, 16f, 19.5f); path { moveTo(12.5f, 16f); lineTo(16f, 19.5f); lineTo(19.5f, 16f) }
+        }
+        Ic.MAIL -> {
+            rrect(3.5f, 5.5f, 20.5f, 18.5f, 2.5f)
+            path { moveTo(4f, 7f); lineTo(12f, 13f); lineTo(20f, 7f) }
+        }
+        Ic.FILTER -> {
+            line(4f, 7f, 20f, 7f); line(7f, 12f, 17f, 12f); line(10f, 17f, 14f, 17f)
         }
         Ic.FOG -> { line(4f, 9f, 20f, 9f); line(6f, 13f, 18f, 13f); line(4f, 17f, 20f, 17f) }
         Ic.WIND -> {

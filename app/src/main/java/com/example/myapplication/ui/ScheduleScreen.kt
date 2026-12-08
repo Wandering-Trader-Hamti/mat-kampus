@@ -2,7 +2,14 @@
 
 package com.example.myapplication.ui
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -290,7 +297,9 @@ private fun SlotDialog(slot: Slot?, defaultDay: Int, defaultStart: Int, onDismis
     var day by remember { mutableStateOf(slot?.day ?: defaultDay) }
     var start by remember { mutableStateOf(slot?.start ?: defaultStart) }
     var hours by remember { mutableStateOf(slot?.let { ((it.end - it.start + 10) / 60).coerceIn(1, 4) } ?: 2) }
-    var room by remember { mutableStateOf(slot?.room ?: "") }
+    val parsed = remember { parseRoom(slot?.room ?: "") }
+    var kind by remember { mutableStateOf(parsed.first) }
+    var roomNo by remember { mutableStateOf(parsed.second) }
     val end = start + hours * 60 - 10
 
     AlertDialog(
@@ -336,20 +345,27 @@ private fun SlotDialog(slot: Slot?, defaultDay: Int, defaultStart: Int, onDismis
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
-                OutlinedTextField(
-                    value = room,
-                    onValueChange = { room = it },
-                    label = { Text("Derslik (örn. D-12, Amfi 2)") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
+                FieldLabel("Yer")
+                PlaceSwitch(kind) { kind = it }
+                AnimatedVisibility(visible = kind != 2) {
+                    OutlinedTextField(
+                        value = roomNo,
+                        onValueChange = { roomNo = it },
+                        label = { Text(if (kind == 1) "Amfi no (örn. M5)" else "Derslik no (örn. 24)") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 4.dp)
+                    )
+                }
             }
         },
         confirmButton = {
             TextButton(
                 enabled = courseId.isNotEmpty(),
                 onClick = {
-                    Store.saveSlot(Slot(slot?.id ?: newId(), courseId, day, start, end, room.trim()))
+                    Store.saveSlot(Slot(slot?.id ?: newId(), courseId, day, start, end, buildRoom(kind, roomNo)))
                     Scheduler.rescheduleAll(ctx)
                     onDismiss()
                 }
@@ -368,6 +384,91 @@ private fun SlotDialog(slot: Slot?, defaultDay: Int, defaultStart: Int, onDismis
             }
         }
     )
+}
+
+private val PLACES = listOf("Derslik", "Amfi", "Online")
+
+/** "Derslik 24" → (0, "24"), "Amfi M5" → (1, "M5"), "Online" → (2, ""); eski serbest metinler derslik no olarak açılır */
+private fun parseRoom(room: String): Pair<Int, String> {
+    val r = room.trim()
+    val low = r.lowercase()
+    return when {
+        low.startsWith("online") || low.startsWith("çevrim") -> 2 to ""
+        low.startsWith("amfi") || low.startsWith("anfi") -> 1 to r.drop(4).trim().trimStart('-', ' ')
+        low.startsWith("derslik") -> 0 to r.drop(7).trim().trimStart('-', ' ')
+        else -> 0 to r
+    }
+}
+
+private fun buildRoom(kind: Int, no: String): String {
+    val n = no.trim()
+    return when (kind) {
+        2 -> "Online"
+        1 -> if (n.isEmpty()) "Amfi" else "Amfi $n"
+        else -> if (n.isEmpty()) "" else "Derslik $n"
+    }
+}
+
+/** Üç kademeli kaydırmalı seçici: yuvarlak bar içinde kayan topuz */
+@Composable
+private fun PlaceSwitch(selected: Int, onSelect: (Int) -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    val density = LocalDensity.current
+    BoxWithConstraints(
+        Modifier
+            .fillMaxWidth()
+            .height(48.dp)
+            .clip(CircleShape)
+            .background(cs.surfaceContainerHighest)
+    ) {
+        val seg = maxWidth / PLACES.size
+        val segPx = with(density) { seg.toPx() }
+        var drag by remember { mutableStateOf<Float?>(null) }
+        val target = drag?.let { with(density) { it.toDp() } } ?: (seg * selected)
+        val x by animateDpAsState(target, tween(if (drag != null) 0 else 220), label = "knob")
+        Box(
+            Modifier
+                .offset(x = x)
+                .width(seg)
+                .fillMaxHeight()
+                .padding(4.dp)
+                .clip(CircleShape)
+                .background(cs.primary)
+        )
+        Row(
+            Modifier
+                .fillMaxSize()
+                .pointerInput(segPx) {
+                    detectTapGestures { o -> onSelect((o.x / segPx).toInt().coerceIn(0, PLACES.size - 1)) }
+                }
+                .pointerInput(segPx, selected) {
+                    detectHorizontalDragGestures(
+                        onDragStart = { drag = selected * segPx },
+                        onDragEnd = {
+                            val i = (((drag ?: 0f) + segPx / 2) / segPx).toInt().coerceIn(0, PLACES.size - 1)
+                            drag = null
+                            onSelect(i)
+                        },
+                        onDragCancel = { drag = null }
+                    ) { ch, dx ->
+                        ch.consume()
+                        drag = ((drag ?: 0f) + dx).coerceIn(0f, segPx * (PLACES.size - 1))
+                    }
+                }
+        ) {
+            val near = drag?.let { ((it + segPx / 2) / segPx).toInt() } ?: selected
+            PLACES.forEachIndexed { i, label ->
+                Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
+                    Text(
+                        label,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = if (i == near) FontWeight.Bold else FontWeight.Medium,
+                        color = if (i == near) cs.onPrimary else cs.onSurfaceVariant
+                    )
+                }
+            }
+        }
+    }
 }
 
 @Composable

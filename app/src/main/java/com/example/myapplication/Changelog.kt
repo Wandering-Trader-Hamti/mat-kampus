@@ -5,6 +5,25 @@ data class Release(val code: Int, val name: String, val date: String, val notes:
 
 val CHANGELOG = listOf(
     Release(
+        29, "2.9", "8 Aralık 2026", listOf(
+            "Koyu tema yenilendi: kartlar zeminden daha net ayrılıyor, yazılar daha okunaklı",
+            "City yemeklerini kalbe dokunarak favorilerine ekleyebilir, \"Favorilerim\" ile yalnızca onları görebilirsin",
+            "City fiyat listesi sadeleşti: yemeğin yanında tek fiyat (ve varsa menü fiyatı) yazıyor"
+        )
+    ),
+    Release(
+        28, "2.8", "8 Aralık 2026", listOf(
+            "Ders saati eklerken yer artık kaydırmalı seçiciyle seçiliyor: Derslik, Amfi ya da Online. Derslik ve amfide yalnızca numarayı yazman yeterli",
+            "Yan menü (hamburger) kullanırken tanıtım turu artık doğru yerleri gösteriyor",
+            "Hava durumunda yağış ihtimalinin yanında beklenen yağış miktarı (mm) da yazıyor",
+            "Hava kartına dokununca o günün saat saat tahmini açılıyor",
+            "BAM · City sekmesinde City'deki restoranların (China Box, Juicy Burger, Pizza City, Pilavito) menü ve fiyatları: arama, etiketle filtreleme (tavuk, soslu, sulu, vejetaryen…) ve fiyata göre sıralama",
+            "Yanlış ya da eksik yemek bilgisini her yemeğin yanındaki bayrakla bildirebilirsin",
+            "Ayarlar → Geri bildirim: hata, öneri ya da değerlendirmeni hazır bir mail şablonuyla gönder",
+            "Yemekhane: yemek puanlama yakında geliyor"
+        )
+    ),
+    Release(
         27, "2.7", "30 Kasım 2026", listOf(
             "Yemek sekmelerindeki çizgi artık kaydırırken parmakla birlikte akıyor",
             "Yemek ekranına BAM · City sekmesi eklendi (yapım aşamasında)",

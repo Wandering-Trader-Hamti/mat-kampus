@@ -2,6 +2,13 @@ package com.example.myapplication.ui
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import java.time.LocalTime
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
@@ -42,6 +49,7 @@ import com.example.myapplication.NewsRepo
 import com.example.myapplication.Slot
 import com.example.myapplication.Store
 import com.example.myapplication.WeatherRepo
+import com.example.myapplication.fmt1
 import com.example.myapplication.hm
 import com.example.myapplication.trLong
 import com.example.myapplication.ui.theme.courseColor
@@ -101,6 +109,8 @@ private fun WeatherCard(today: LocalDate, hour: Int) {
             else -> "${mins / (24 * 60)} gün önce güncellendi"
         }
     }
+    var hourly by remember { mutableStateOf<String?>(null) }
+    hourly?.let { HourlyWeatherDialog(it) { hourly = null } }
     SectionCard("Hava · Beytepe", Ic.THERMO) {
         if (days.isEmpty()) {
             Text(
@@ -125,6 +135,8 @@ private fun WeatherCard(today: LocalDate, hour: Int) {
             Column(
                 Modifier
                     .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .clickable { hourly = d.date }
                     .heightIn(min = 110.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
@@ -168,7 +180,7 @@ private fun WeatherCard(today: LocalDate, hour: Int) {
                             AppIcon(Ic.DROP, size = 13.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             Spacer(Modifier.width(3.dp))
                             Text(
-                                "%${d.rainProb}",
+                                if (d.rainSum >= 0.1) "%${d.rainProb} · ${fmt1(d.rainSum).replace('.', ',')} mm" else "%${d.rainProb}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -206,7 +218,7 @@ private fun WeatherCard(today: LocalDate, hour: Int) {
                 }
             }
             Text(
-                ageText,
+                if (ageText.isEmpty()) "saat saat için dokun" else "saat saat için dokun · $ageText",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -391,4 +403,89 @@ private fun CampusPeek(today: LocalDate, onOpen: () -> Unit) {
     SectionCard("Bölüm duyuruları", Ic.MEGAPHONE, "Tümü", onOpen) {
         news.forEach { NewsCard(it, compact = true) }
     }
+}
+
+/** Hava kartına dokununca: o günün saat saat tahmini */
+@Composable
+private fun HourlyWeatherDialog(date: String, onDismiss: () -> Unit) {
+    val list = WeatherRepo.hoursFor(date)
+    val ld = LocalDate.parse(date)
+    val isToday = ld == LocalDate.now()
+    val nowHour = remember { LocalTime.now().hour }
+    // Bugünse şimdiki saatten, değilse sabah 07:00'den başla
+    val startIdx = (if (isToday) nowHour else 7).coerceIn(0, (list.size - 1).coerceAtLeast(0))
+    val state = rememberLazyListState(initialFirstVisibleItemIndex = startIdx)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(if (isToday) "Bugün saat saat" else "${ld.trShort()} saat saat") },
+        text = {
+            if (list.isEmpty()) {
+                Text("Saatlik tahmin henüz yok. İnternet varken hava durumunu güncelle (uygulamayı yeniden aç).")
+            } else {
+                LazyColumn(
+                    state = state,
+                    modifier = Modifier.heightIn(max = 460.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    items(list.size) { i ->
+                        val h = list[i]
+                        val hh = h.time.substringAfter('T').take(5)
+                        val past = isToday && i < nowHour
+                        val fg = if (past) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.onSurface
+                        val sub = MaterialTheme.colorScheme.onSurfaceVariant
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(
+                                    if (isToday && i == nowHour) MaterialTheme.colorScheme.primaryContainer
+                                    else Color.Transparent
+                                )
+                                .padding(horizontal = 6.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(hh, style = MaterialTheme.typography.labelLarge, color = fg, modifier = Modifier.width(48.dp))
+                            AppIcon(
+                                WeatherRepo.icon(h.code, h.isDay),
+                                size = 26.dp,
+                                tint = sub,
+                                accent = WeatherRepo.accent(h.code, h.isDay)
+                            )
+                            Spacer(Modifier.width(10.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    "${h.temp.roundToInt()}° · ${WeatherRepo.label(h.code)}",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = fg
+                                )
+                                Text(
+                                    "hissedilen ${h.feels.roundToInt()}°",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = sub
+                                )
+                            }
+                            Column(horizontalAlignment = Alignment.End) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    AppIcon(Ic.DROP, size = 12.dp, tint = sub)
+                                    Spacer(Modifier.width(3.dp))
+                                    Text(
+                                        if (h.rain >= 0.1) "%${h.rainProb} · ${fmt1(h.rain).replace('.', ',')} mm" else "%${h.rainProb}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = sub
+                                    )
+                                }
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    AppIcon(Ic.WIND, size = 12.dp, tint = sub)
+                                    Spacer(Modifier.width(3.dp))
+                                    Text("${h.wind.roundToInt()} km/sa", style = MaterialTheme.typography.labelSmall, color = sub)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Kapat") } }
+    )
 }

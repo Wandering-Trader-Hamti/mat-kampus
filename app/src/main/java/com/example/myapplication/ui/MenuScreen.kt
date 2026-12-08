@@ -34,6 +34,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Tab
 import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -78,7 +79,7 @@ fun MenuScreen() {
             else -> 2
         }
     }
-    // Son sayfa: BAM · City (yapım aşamasında)
+    // Son sayfa: BAM · City (CityScreen)
     val svcPager = rememberPagerState(initialPage = initialSvc, pageCount = { SVC_KEYS.size + 1 })
     val swipe = Store.settings.swipeNav
     val dates = remember(today) { (-3..20).map { today.plusDays(it.toLong()) } }
@@ -194,7 +195,7 @@ fun MenuScreen() {
             verticalAlignment = Alignment.Top
         ) { svc ->
             if (svc >= SVC_KEYS.size) {
-                BamCityComingSoon()
+                CityScreen()
                 return@HorizontalPager
             }
             val key = sel.toString()
@@ -207,6 +208,9 @@ fun MenuScreen() {
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
+                if (!Store.settings.ratingNoteRead) {
+                    item { RatingComingNote() }
+                }
                 if (SVC_KEYS[svc] == "vegan") {
                     item {
                         Row(
@@ -390,59 +394,34 @@ private fun DishCard(d: Dish, date: String) {
     }
 }
 
-/** BAM · City sekmesi: şimdilik "yapım aşamasında" tabelası. */
+/** "Yemek puanlama yakında" duyurusu; Okundu'ya basınca bir daha görünmez. */
 @Composable
-private fun BamCityComingSoon() {
-    val stripeA = androidx.compose.ui.graphics.Color(0xFFF5B82E)
-    val stripeB = androidx.compose.ui.graphics.Color(0xFF1B1B1F)
-    Column(
-        Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+private fun RatingComingNote() {
+    Card(
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
     ) {
-        Card(
-            shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            // Uyarı şeridi
-            androidx.compose.foundation.Canvas(
-                Modifier
-                    .fillMaxWidth()
-                    .height(18.dp)
-            ) {
-                drawRect(stripeB)
-                val w = 18.dp.toPx()
-                var x = -size.height
-                while (x < size.width + size.height) {
-                    val path = androidx.compose.ui.graphics.Path().apply {
-                        moveTo(x, size.height)
-                        lineTo(x + w / 2, size.height)
-                        lineTo(x + w / 2 + size.height, 0f)
-                        lineTo(x + size.height, 0f)
-                        close()
-                    }
-                    drawPath(path, stripeA)
-                    x += w
-                }
-            }
-            Column(
-                Modifier.padding(22.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                IconBadge(Ic.FOOD, size = 56.dp)
-                Text("BAM · City", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Pill("Yapım aşamasında", stripeA, stripeB)
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                AppIcon(Ic.STAR, size = 18.dp, tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                Spacer(Modifier.width(8.dp))
                 Text(
-                    "Yakında burada BAM ve City'deki yemeklerin fiyatlarını, gramajlarını ve " +
-                        "fiyat/performans sıralamasını (fiyat, kalori ve protein başına) göreceksin.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    "Yakında: yemek puanlama",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
+            }
+            Text(
+                "Yemekleri uygulamanın içinden puanlayabileceksin. Puanların saklanacağı sunucu tarafı " +
+                    "hazır olunca bu özellik bir güncellemeyle gelecek.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onPrimaryContainer
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                TextButton(onClick = { Store.updateSettings { it.copy(ratingNoteRead = true) } }) {
+                    Text("Okundu")
+                }
             }
         }
     }

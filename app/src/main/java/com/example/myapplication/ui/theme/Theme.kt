@@ -57,30 +57,32 @@ fun buildScheme(mode: Int, accent: Int, custom: Color): ColorScheme {
     } else {
         val amoled = mode == 3
         val p = a.second
-        val bg = if (amoled) Color.Black else Color(0xFF111215)
+        // Koyu tema: hafif mavi-gri, vurgu rengine çok az boyanmış katmanlar; kartlar zeminden net ayrılır
+        fun tint(c: Long, k: Float) = lerp(Color(c), p, k)
+        val bg = if (amoled) Color.Black else tint(0xFF0F1115, 0.025f)
         darkColorScheme(
             primary = p,
             onPrimary = if (p.luminance() > 0.3f) Color(0xFF0B0C10) else Color.White,
-            primaryContainer = lerp(p, bg, 0.72f),
-            onPrimaryContainer = lerp(p, Color.White, 0.5f),
-            secondary = Color(0xFFA9AEB8),
+            primaryContainer = if (amoled) lerp(p, bg, 0.74f) else lerp(p, Color(0xFF1C2028), 0.68f),
+            onPrimaryContainer = lerp(p, Color.White, 0.55f),
+            secondary = Color(0xFFB0B6C1),
             onSecondary = Color(0xFF111215),
-            secondaryContainer = if (amoled) Color(0xFF1A1A1D) else Color(0xFF2A2C31),
-            onSecondaryContainer = Color(0xFFE3E5EA),
+            secondaryContainer = if (amoled) Color(0xFF1A1A1D) else tint(0xFF272B33, 0.06f),
+            onSecondaryContainer = Color(0xFFE6E8ED),
             tertiary = p,
             background = bg,
-            onBackground = Color(0xFFE8E9ED),
+            onBackground = Color(0xFFECEEF2),
             surface = bg,
-            onSurface = Color(0xFFE8E9ED),
-            surfaceVariant = if (amoled) Color(0xFF1A1A1D) else Color(0xFF2A2C31),
-            onSurfaceVariant = Color(0xFF9EA3AD),
+            onSurface = Color(0xFFECEEF2),
+            surfaceVariant = if (amoled) Color(0xFF1A1A1D) else tint(0xFF2A2E36, 0.05f),
+            onSurfaceVariant = if (amoled) Color(0xFF9EA3AD) else Color(0xFFAAB0BB),
             surfaceContainerLowest = bg,
-            surfaceContainerLow = if (amoled) Color(0xFF070708) else Color(0xFF16171A),
-            surfaceContainer = if (amoled) Color(0xFF0E0E10) else Color(0xFF1B1C20),
-            surfaceContainerHigh = if (amoled) Color(0xFF151517) else Color(0xFF232428),
-            surfaceContainerHighest = if (amoled) Color(0xFF1C1C1F) else Color(0xFF2B2C31),
-            outline = if (amoled) Color(0xFF3A3B40) else Color(0xFF4A4D55),
-            outlineVariant = if (amoled) Color(0xFF1F1F23) else Color(0xFF32343A),
+            surfaceContainerLow = if (amoled) Color(0xFF070708) else tint(0xFF15181D, 0.03f),
+            surfaceContainer = if (amoled) Color(0xFF0E0E10) else tint(0xFF1B1F25, 0.045f),
+            surfaceContainerHigh = if (amoled) Color(0xFF151517) else tint(0xFF242830, 0.055f),
+            surfaceContainerHighest = if (amoled) Color(0xFF1C1C1F) else tint(0xFF2D323B, 0.065f),
+            outline = if (amoled) Color(0xFF3A3B40) else Color(0xFF4C525E),
+            outlineVariant = if (amoled) Color(0xFF1F1F23) else Color(0xFF2E333C),
             error = Color(0xFFFF8A80)
         )
     }

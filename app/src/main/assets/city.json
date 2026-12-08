@@ -1,0 +1,1735 @@
+{
+"version": 1,
+"updated": "2026-12-08",
+"place": "City",
+"restaurants": [
+{
+"n": "China Box",
+"note": "Gösterilen fiyatlar kart fiyatıdır; nakit ödemede biraz daha ucuz. Hacettepe öğrencilerine özel indirimli fiyatlar."
+},
+{
+"n": "Juicy Burger",
+"note": "Tek / Menü (patates + içecek) fiyatları."
+},
+{
+"n": "Pizza City",
+"note": "Orta boy pizzaların fiyatları henüz eklenmedi."
+},
+{
+"n": "Pilavito",
+"note": ""
+}
+],
+"tags": [
+[
+"tavuk",
+"Tavuk"
+],
+[
+"et",
+"Et"
+],
+[
+"deniz",
+"Deniz ürünü"
+],
+[
+"vejetaryen",
+"Vejetaryen"
+],
+[
+"sulu",
+"Sulu yemek"
+],
+[
+"soslu",
+"Soslu"
+],
+[
+"aci",
+"Acılı"
+],
+[
+"doyurucu",
+"Doyurucu"
+],
+[
+"pilav",
+"Pilav"
+],
+[
+"noodle",
+"Noodle & ramen"
+],
+[
+"susi",
+"Suşi"
+],
+[
+"burger",
+"Burger"
+],
+[
+"durum",
+"Dürüm & wrap"
+],
+[
+"sandvic",
+"Sandviç & tost"
+],
+[
+"corba",
+"Çorba"
+],
+[
+"salata",
+"Salata"
+],
+[
+"atistirmalik",
+"Atıştırmalık"
+],
+[
+"tatli",
+"Tatlı"
+],
+[
+"icecek",
+"İçecek"
+],
+[
+"menu",
+"İçecekli menü"
+],
+[
+"ekstra",
+"Ekstra / ilave"
+]
+],
+"items": [
+{
+"r": "China Box",
+"s": "Bento menüler",
+"n": "Bento 1",
+"d": "Sebzeli Noodle + California Roll + Çin Böreği",
+"p": 260,
+"c": 230,
+"t": [
+"vejetaryen",
+"noodle",
+"susi",
+"doyurucu"
+]
+},
+{
+"r": "China Box",
+"s": "Bento menüler",
+"n": "Bento 2",
+"d": "Sebzeli Noodle + Moğol Tavuk + Karides Cipsi",
+"p": 290,
+"c": 270,
+"t": [
+"tavuk",
+"noodle",
+"soslu",
+"deniz",
+"doyurucu"
+]
+},
+{
+"r": "China Box",
+"s": "Bento menüler",
+"n": "Bento 3",
+"d": "Tavuklu Noodle + California Roll + Çin Mantısı",
+"p": 320,
+"c": 280,
+"t": [
+"tavuk",
+"noodle",
+"susi",
+"doyurucu"
+]
+},
+{
+"r": "China Box",
+"s": "Bento menüler",
+"n": "Bento 4",
+"d": "Dana Etli Noodle + Çin Böreği + Susamlı Tavuk",
+"p": 420,
+"c": 390,
+"t": [
+"et",
+"tavuk",
+"noodle",
+"doyurucu"
+]
+},
+{
+"r": "China Box",
+"s": "Bento menüler",
+"n": "Bento 5",
+"d": "Moğol Tavuk + Sebzeli Noodle + Susamlı Tavuk",
+"p": 395,
+"c": 360,
+"t": [
+"tavuk",
+"noodle",
+"soslu",
+"doyurucu"
+]
+},
+{
+"r": "China Box",
+"s": "Bento menüler",
+"n": "Bento 6",
+"d": "Tavuklu Noodle + Moğol Tavuk + Kimçi Salata",
+"p": 340,
+"c": 310,
+"t": [
+"tavuk",
+"noodle",
+"soslu",
+"aci",
+"doyurucu"
+]
+},
+{
+"r": "China Box",
+"s": "Bento menüler",
+"n": "Bento 7",
+"d": "General Tavuk + Sebzeli Pilav + Çin Mantısı",
+"p": 360,
+"c": 320,
+"t": [
+"tavuk",
+"pilav",
+"soslu",
+"doyurucu"
+]
+},
+{
+"r": "China Box",
+"s": "Bento menüler",
+"n": "Bento 8",
+"d": "Tatlı Ekşi Tavuk + Sebzeli Noodle + Susamlı Tavuk",
+"p": 350,
+"c": 320,
+"t": [
+"tavuk",
+"noodle",
+"soslu",
+"doyurucu"
+]
+},
+{
+"r": "China Box",
+"s": "Bento menüler",
+"n": "Bento 9",
+"d": "Sake Maki Roll + California Roll + Edamame",
+"p": 390,
+"c": 360,
+"t": [
+"susi",
+"deniz",
+"doyurucu"
+]
+},
+{
+"r": "China Box",
+"s": "Bento menüler",
+"n": "Bento 10",
+"d": "Sebzeli Noodle + California Roll + California Roll",
+"p": 360,
+"c": 320,
+"t": [
+"noodle",
+"susi",
+"doyurucu"
+]
+},
+{
+"r": "China Box",
+"s": "Bento menüler",
+"n": "Bento 11",
+"d": "Kung Pao Tavuk + Sebzeli Noodle + Çin Mantısı",
+"p": 390,
+"c": 360,
+"t": [
+"tavuk",
+"noodle",
+"soslu",
+"aci",
+"doyurucu"
+]
+},
+{
+"r": "China Box",
+"s": "Bento menüler",
+"n": "Bento 12",
+"d": "Sebzeli Noodle + Crunch Roll + California Roll",
+"p": 385,
+"c": 350,
+"t": [
+"noodle",
+"susi",
+"doyurucu"
+]
+},
+{
+"r": "China Box",
+"s": "Bento menüler",
+"n": "Bento 13 (Vegi)",
+"d": "Sebzeli Noodle + Vegi Roll + Edamame",
+"p": 350,
+"c": 320,
+"t": [
+"vejetaryen",
+"noodle",
+"susi",
+"doyurucu"
+]
+},
+{
+"r": "China Box",
+"s": "Bento menüler",
+"n": "Bento 14",
+"d": "Sebzeli Noodle + Moğol Tavuk + California Roll",
+"p": 350,
+"c": 320,
+"t": [
+"tavuk",
+"noodle",
+"soslu",
+"susi",
+"doyurucu"
+]
+},
+{
+"r": "China Box",
+"s": "Bento menüler",
+"n": "Bento 15",
+"d": "Tavuklu Noodle + Moğol Tavuk + California Roll",
+"p": 380,
+"c": 350,
+"t": [
+"tavuk",
+"noodle",
+"soslu",
+"susi",
+"doyurucu"
+]
+},
+{
+"r": "China Box",
+"s": "Bento menüler",
+"n": "Bento 16",
+"d": "Moğol Tavuk + Sebzeli Noodle + Crunchy Roll",
+"p": 420,
+"c": 390,
+"t": [
+"tavuk",
+"noodle",
+"soslu",
+"susi",
+"doyurucu"
+]
+},
+{
+"r": "China Box",
+"s": "Bento menüler",
+"n": "Bento 17",
+"d": "Dana Etli Noodle + Moğol Tavuk + Crunchy Roll",
+"p": 520,
+"c": 480,
+"t": [
+"et",
+"tavuk",
+"noodle",
+"soslu",
+"susi",
+"doyurucu"
+]
+},
+{
+"r": "China Box",
+"s": "Bento menüler",
+"n": "Bento 18",
+"d": "Karidesli Noodle + Moğol Tavuk + California Roll",
+"p": 525,
+"c": 470,
+"t": [
+"deniz",
+"tavuk",
+"noodle",
+"soslu",
+"susi",
+"doyurucu"
+]
+},
+{
+"r": "China Box",
+"s": "Noodle",
+"n": "Sebzeli Noodle",
+"p": 195,
+"c": 180,
+"t": [
+"vejetaryen",
+"noodle"
+]
+},
+{
+"r": "China Box",
+"s": "Noodle",
+"n": "Tavuklu Noodle",
+"p": 225,
+"c": 200,
+"t": [
+"tavuk",
+"noodle"
+]
+},
+{
+"r": "China Box",
+"s": "Noodle",
+"n": "Sade Noodle",
+"p": 225,
+"c": 200,
+"t": [
+"vejetaryen",
+"noodle"
+]
+},
+{
+"r": "China Box",
+"s": "Noodle",
+"n": "Dana Etli Noodle",
+"p": 410,
+"c": 370,
+"t": [
+"et",
+"noodle"
+]
+},
+{
+"r": "China Box",
+"s": "Noodle",
+"n": "Sebzeli Udon",
+"p": 370,
+"c": 340,
+"t": [
+"vejetaryen",
+"noodle"
+]
+},
+{
+"r": "China Box",
+"s": "Noodle",
+"n": "Tavuklu Udon",
+"p": 390,
+"c": 370,
+"t": [
+"tavuk",
+"noodle"
+]
+},
+{
+"r": "China Box",
+"s": "Noodle",
+"n": "Chicken Katsu Noodle",
+"p": 340,
+"c": 310,
+"t": [
+"tavuk",
+"noodle"
+]
+},
+{
+"r": "China Box",
+"s": "Noodle",
+"n": "Karidesli Noodle",
+"p": 420,
+"c": 380,
+"t": [
+"deniz",
+"noodle"
+]
+},
+{
+"r": "China Box",
+"s": "Çorbalar",
+"n": "Acılı Ekşili Çorba",
+"p": 190,
+"c": 170,
+"t": [
+"corba",
+"sulu",
+"aci"
+]
+},
+{
+"r": "China Box",
+"s": "Çorbalar",
+"n": "Tavuk Mısırlı Çorba",
+"p": 200,
+"c": 180,
+"t": [
+"corba",
+"sulu",
+"tavuk"
+]
+},
+{
+"r": "China Box",
+"s": "Ramen",
+"n": "Sebzeli Ramen",
+"p": 330,
+"c": 300,
+"t": [
+"noodle",
+"sulu",
+"vejetaryen"
+]
+},
+{
+"r": "China Box",
+"s": "Ramen",
+"n": "Tavuklu Ramen",
+"p": 390,
+"c": 360,
+"t": [
+"noodle",
+"sulu",
+"tavuk"
+]
+},
+{
+"r": "China Box",
+"s": "Ramen",
+"n": "Karidesli Ramen",
+"p": 460,
+"c": 420,
+"t": [
+"noodle",
+"sulu",
+"deniz"
+]
+},
+{
+"r": "China Box",
+"s": "Tavuk yemekleri",
+"n": "Tatlı Ekşi Soslu Tavuk",
+"p": 260,
+"c": 230,
+"t": [
+"tavuk",
+"soslu"
+]
+},
+{
+"r": "China Box",
+"s": "Tavuk yemekleri",
+"n": "Kung Pao Tavuk",
+"p": 320,
+"c": 290,
+"t": [
+"tavuk",
+"soslu",
+"aci"
+]
+},
+{
+"r": "China Box",
+"s": "Tavuk yemekleri",
+"n": "General Tso Tavuk",
+"p": 260,
+"c": 230,
+"t": [
+"tavuk",
+"soslu"
+]
+},
+{
+"r": "China Box",
+"s": "Tavuk yemekleri",
+"n": "Susamlı Tavuk",
+"p": 270,
+"c": 250,
+"t": [
+"tavuk"
+]
+},
+{
+"r": "China Box",
+"s": "Tavuk yemekleri",
+"n": "Moğol İşi Tavuk",
+"p": 320,
+"c": 290,
+"t": [
+"tavuk",
+"soslu"
+]
+},
+{
+"r": "China Box",
+"s": "Pilavlar",
+"n": "Sebzeli Pilav",
+"p": 210,
+"c": 190,
+"t": [
+"pilav",
+"vejetaryen"
+]
+},
+{
+"r": "China Box",
+"s": "Pilavlar",
+"n": "Tavuklu Pilav",
+"p": 240,
+"c": 220,
+"t": [
+"pilav",
+"tavuk"
+]
+},
+{
+"r": "China Box",
+"s": "Pilavlar",
+"n": "Moğol Tavuklu Pilav",
+"p": 285,
+"c": 260,
+"t": [
+"pilav",
+"tavuk",
+"soslu"
+]
+},
+{
+"r": "China Box",
+"s": "Aperatifler",
+"n": "Çin Böreği",
+"p": 210,
+"c": 190,
+"t": [
+"atistirmalik"
+]
+},
+{
+"r": "China Box",
+"s": "Aperatifler",
+"n": "Karides Cipsi",
+"p": 135,
+"c": 125,
+"t": [
+"atistirmalik",
+"deniz"
+]
+},
+{
+"r": "China Box",
+"s": "Aperatifler",
+"n": "Kızarmış Çin Mantısı",
+"p": 250,
+"c": 230,
+"t": [
+"atistirmalik"
+]
+},
+{
+"r": "China Box",
+"s": "Aperatifler",
+"n": "Edamame",
+"d": "Soya fasulyesi",
+"p": 210,
+"c": 190,
+"t": [
+"atistirmalik",
+"vejetaryen"
+]
+},
+{
+"r": "China Box",
+"s": "Salatalar",
+"n": "Kimçi Salatası",
+"p": 175,
+"c": 160,
+"t": [
+"salata",
+"vejetaryen",
+"aci"
+]
+},
+{
+"r": "China Box",
+"s": "Salatalar",
+"n": "Chicken Katsu Salatası",
+"p": 290,
+"c": 270,
+"t": [
+"salata",
+"tavuk"
+]
+},
+{
+"r": "China Box",
+"s": "Salatalar",
+"n": "Moğol Salata",
+"p": 320,
+"c": 290,
+"t": [
+"salata",
+"tavuk",
+"soslu"
+]
+},
+{
+"r": "China Box",
+"s": "Suşi",
+"n": "California Roll",
+"p": 240,
+"c": 220,
+"t": [
+"susi"
+]
+},
+{
+"r": "China Box",
+"s": "Suşi",
+"n": "Crunchy Roll",
+"p": 290,
+"c": 270,
+"t": [
+"susi"
+]
+},
+{
+"r": "China Box",
+"s": "Suşi",
+"n": "Veggi Roll",
+"p": 260,
+"c": 240,
+"t": [
+"susi",
+"vejetaryen"
+]
+},
+{
+"r": "China Box",
+"s": "Suşi",
+"n": "Philly Roll",
+"p": 270,
+"c": 250,
+"t": [
+"susi",
+"deniz"
+]
+},
+{
+"r": "China Box",
+"s": "Suşi",
+"n": "Boston Roll",
+"p": 320,
+"c": 290,
+"t": [
+"susi",
+"deniz"
+]
+},
+{
+"r": "China Box",
+"s": "Suşi",
+"n": "Fuji Roll",
+"p": 290,
+"c": 270,
+"t": [
+"susi"
+]
+},
+{
+"r": "China Box",
+"s": "Suşi",
+"n": "Chinabox Roll",
+"p": 390,
+"c": 350,
+"t": [
+"susi"
+]
+},
+{
+"r": "China Box",
+"s": "Suşi",
+"n": "Kyoto California Roll",
+"p": 350,
+"c": 320,
+"t": [
+"susi"
+]
+},
+{
+"r": "China Box",
+"s": "Suşi",
+"n": "Türüflü Ebiten Roll",
+"p": 390,
+"c": 360,
+"t": [
+"susi",
+"deniz"
+]
+},
+{
+"r": "China Box",
+"s": "Suşi",
+"n": "Kani Ten Crispy Roll",
+"p": 320,
+"c": 290,
+"t": [
+"susi",
+"deniz"
+]
+},
+{
+"r": "China Box",
+"s": "Suşi",
+"n": "Avokado Roll",
+"p": 290,
+"c": 270,
+"t": [
+"susi",
+"vejetaryen"
+]
+},
+{
+"r": "China Box",
+"s": "Suşi",
+"n": "Salmon Tempura Roll",
+"p": 310,
+"c": 280,
+"t": [
+"susi",
+"deniz"
+]
+},
+{
+"r": "China Box",
+"s": "Suşi",
+"n": "Salmon Teriyaki Roll",
+"p": 310,
+"c": 280,
+"t": [
+"susi",
+"deniz",
+"soslu"
+]
+},
+{
+"r": "China Box",
+"s": "Suşi",
+"n": "Sake Maki Roll",
+"p": 260,
+"c": 240,
+"t": [
+"susi",
+"deniz"
+]
+},
+{
+"r": "China Box",
+"s": "Suşi",
+"n": "Kani Maki Roll",
+"p": 240,
+"c": 220,
+"t": [
+"susi",
+"deniz"
+]
+},
+{
+"r": "China Box",
+"s": "Suşi",
+"n": "Kappa Maki Roll",
+"p": 240,
+"c": 220,
+"t": [
+"susi",
+"vejetaryen"
+]
+},
+{
+"r": "China Box",
+"s": "Suşi",
+"n": "Avokado Maki Roll",
+"p": 270,
+"c": 250,
+"t": [
+"susi",
+"vejetaryen"
+]
+},
+{
+"r": "China Box",
+"s": "Suşi",
+"n": "Sake Tempura Roll",
+"p": 270,
+"c": 250,
+"t": [
+"susi",
+"deniz"
+]
+},
+{
+"r": "China Box",
+"s": "Suşi",
+"n": "Dirif Roll",
+"p": 395,
+"c": 360,
+"t": [
+"susi"
+]
+},
+{
+"r": "China Box",
+"s": "Suşi",
+"n": "Philadelphia Roll",
+"p": 395,
+"c": 360,
+"t": [
+"susi",
+"deniz"
+]
+},
+{
+"r": "China Box",
+"s": "Suşi",
+"n": "Spy Chicken Roll",
+"p": 290,
+"c": 270,
+"t": [
+"susi",
+"tavuk"
+]
+},
+{
+"r": "China Box",
+"s": "Suşi setler",
+"n": "Roll Set (32 parça)",
+"d": "Teriyaki roll, salmon tempura, crunch roll, Boston roll",
+"p": 1250,
+"c": 1100,
+"t": [
+"susi",
+"deniz",
+"doyurucu"
+]
+},
+{
+"r": "China Box",
+"s": "Suşi setler",
+"n": "Vejetaryen Set (18 parça)",
+"d": "Vegi roll, kappa maki, avokado nigiri, edamame",
+"p": 720,
+"c": 660,
+"t": [
+"susi",
+"vejetaryen",
+"doyurucu"
+]
+},
+{
+"r": "China Box",
+"s": "Suşi setler",
+"n": "Suşi Menü (2 kişilik)",
+"d": "2 porsiyon California roll (16 parça) + 2 limonata",
+"p": 510,
+"c": 470,
+"t": [
+"susi",
+"menu"
+]
+},
+{
+"r": "China Box",
+"s": "Menüler",
+"n": "Moğol İşi Dürüm Menü",
+"d": "Moğol işi dürüm + baharatlı patates + limonata",
+"p": 240,
+"t": [
+"durum",
+"tavuk",
+"soslu",
+"menu"
+]
+},
+{
+"r": "China Box",
+"s": "Menüler",
+"n": "Wrap Menü",
+"d": "Özel soslu tavuk + baharatlı patates + limonata",
+"p": 240,
+"t": [
+"durum",
+"tavuk",
+"soslu",
+"menu"
+]
+},
+{
+"r": "China Box",
+"s": "Tatlı ve içecekler",
+"n": "Kızarmış Dondurma",
+"p": 190,
+"t": [
+"tatli"
+]
+},
+{
+"r": "China Box",
+"s": "Tatlı ve içecekler",
+"n": "Şans Kurabiyesi",
+"p": 25,
+"t": [
+"tatli"
+]
+},
+{
+"r": "China Box",
+"s": "Tatlı ve içecekler",
+"n": "Ev Yapımı Limonata",
+"p": 25,
+"t": [
+"icecek"
+]
+},
+{
+"r": "China Box",
+"s": "Tatlı ve içecekler",
+"n": "Çay",
+"p": 20,
+"t": [
+"icecek"
+]
+},
+{
+"r": "China Box",
+"s": "Tatlı ve içecekler",
+"n": "Su",
+"p": 20,
+"t": [
+"icecek"
+]
+},
+{
+"r": "China Box",
+"s": "Tatlı ve içecekler",
+"n": "Kutu İçecek",
+"p": 70,
+"t": [
+"icecek"
+]
+},
+{
+"r": "Juicy Burger",
+"s": "Burgerler",
+"n": "Classic Burger",
+"p": 260,
+"m": 300,
+"t": [
+"burger",
+"et"
+]
+},
+{
+"r": "Juicy Burger",
+"s": "Burgerler",
+"n": "Cheese Burger",
+"p": 270,
+"m": 310,
+"t": [
+"burger",
+"et"
+]
+},
+{
+"r": "Juicy Burger",
+"s": "Burgerler",
+"n": "Mushroom Burger",
+"p": 280,
+"m": 320,
+"t": [
+"burger",
+"et"
+]
+},
+{
+"r": "Juicy Burger",
+"s": "Burgerler",
+"n": "Ranch Burger",
+"p": 270,
+"m": 310,
+"t": [
+"burger",
+"et",
+"soslu"
+]
+},
+{
+"r": "Juicy Burger",
+"s": "Oburixler",
+"n": "Tavuk Oburix Burger",
+"p": 260,
+"m": 300,
+"t": [
+"burger",
+"tavuk",
+"doyurucu"
+]
+},
+{
+"r": "Juicy Burger",
+"s": "Oburixler",
+"n": "Et Oburix Burger",
+"p": 300,
+"m": 340,
+"t": [
+"burger",
+"et",
+"doyurucu"
+]
+},
+{
+"r": "Juicy Burger",
+"s": "Baget sandviçler",
+"n": "Sosisli Sandviç",
+"p": 210,
+"m": 250,
+"t": [
+"sandvic",
+"et"
+]
+},
+{
+"r": "Juicy Burger",
+"s": "Baget sandviçler",
+"n": "Kumru Sandviç",
+"p": 230,
+"m": 270,
+"t": [
+"sandvic",
+"et"
+]
+},
+{
+"r": "Juicy Burger",
+"s": "Baget sandviçler",
+"n": "Çıtır Tavuk Sandviç",
+"p": 230,
+"m": 270,
+"t": [
+"sandvic",
+"tavuk"
+]
+},
+{
+"r": "Juicy Burger",
+"s": "Baget sandviçler",
+"n": "Izgara Tavuk Sandviç",
+"p": 230,
+"m": 270,
+"t": [
+"sandvic",
+"tavuk"
+]
+},
+{
+"r": "Juicy Burger",
+"s": "Cajun dürümler",
+"n": "Classic Cajun Dürüm",
+"p": 230,
+"m": 270,
+"t": [
+"durum",
+"tavuk",
+"aci"
+]
+},
+{
+"r": "Juicy Burger",
+"s": "Cajun dürümler",
+"n": "BBQ Cajun Dürüm",
+"p": 230,
+"m": 270,
+"t": [
+"durum",
+"tavuk",
+"soslu",
+"aci"
+]
+},
+{
+"r": "Juicy Burger",
+"s": "Cajun dürümler",
+"n": "Cheddar Cajun Dürüm",
+"p": 240,
+"m": 280,
+"t": [
+"durum",
+"tavuk",
+"aci"
+]
+},
+{
+"r": "Juicy Burger",
+"s": "Cajun dürümler",
+"n": "Mexicano Cajun Dürüm",
+"p": 240,
+"m": 280,
+"t": [
+"durum",
+"tavuk",
+"aci"
+]
+},
+{
+"r": "Juicy Burger",
+"s": "Cajun dürümler",
+"n": "Ranch Cajun Dürüm",
+"p": 240,
+"m": 280,
+"t": [
+"durum",
+"tavuk",
+"soslu",
+"aci"
+]
+},
+{
+"r": "Juicy Burger",
+"s": "Kampanyalar",
+"n": "Sucuk Ekmek + Ayran",
+"p": 200,
+"t": [
+"sandvic",
+"et",
+"menu"
+]
+},
+{
+"r": "Juicy Burger",
+"s": "Kampanyalar",
+"n": "Ciğer Ekmek + Ayran",
+"d": "Efsane tekli",
+"p": 200,
+"t": [
+"sandvic",
+"et",
+"menu"
+]
+},
+{
+"r": "Juicy Burger",
+"s": "Kampanyalar",
+"n": "Köfte Ekmek + Ayran",
+"d": "Kral tekli",
+"p": 220,
+"t": [
+"sandvic",
+"et",
+"menu"
+]
+},
+{
+"r": "Juicy Burger",
+"s": "Kampanyalar",
+"n": "Izgara Tavuk Ekmek + Ayran",
+"d": "Efsane tekli",
+"p": 200,
+"t": [
+"sandvic",
+"tavuk",
+"menu"
+]
+},
+{
+"r": "Juicy Burger",
+"s": "Kampanyalar",
+"n": "2'li Çıtır Tavuk Burger Menü",
+"d": "2 çıtır tavuk burger + 2 patates + 1 L içecek",
+"p": 520,
+"t": [
+"burger",
+"tavuk",
+"menu",
+"doyurucu"
+]
+},
+{
+"r": "Juicy Burger",
+"s": "Kampanyalar",
+"n": "2'li Classic Burger Menü",
+"d": "2 classic burger + 2 patates + 1 L içecek",
+"p": 580,
+"t": [
+"burger",
+"et",
+"menu",
+"doyurucu"
+]
+},
+{
+"r": "Juicy Burger",
+"s": "Kampanyalar",
+"n": "Tavuk Şiş Menü",
+"d": "Tavuk şiş + patates + pilav/salata + içecek",
+"p": 290,
+"t": [
+"tavuk",
+"pilav",
+"menu",
+"doyurucu"
+]
+},
+{
+"r": "Juicy Burger",
+"s": "Kampanyalar",
+"n": "Izgara Köfte Menü",
+"d": "Izgara köfte + patates + pilav/salata + içecek",
+"p": 300,
+"t": [
+"et",
+"pilav",
+"menu",
+"doyurucu"
+]
+},
+{
+"r": "Pizza City",
+"s": "Çorba",
+"n": "Günün Çorbası",
+"d": "Mercimek ya da tarhana",
+"p": 100,
+"t": [
+"corba",
+"sulu",
+"vejetaryen"
+]
+},
+{
+"r": "Pizza City",
+"s": "Hot dog",
+"n": "Hot Dog",
+"p": 70,
+"t": [
+"sandvic",
+"et"
+]
+},
+{
+"r": "Pizza City",
+"s": "Hot dog",
+"n": "Hot Dog İkili Menü",
+"d": "2 hot dog + içecek",
+"p": 150,
+"t": [
+"sandvic",
+"et",
+"menu"
+]
+},
+{
+"r": "Pizza City",
+"s": "Quatro Cafe tost",
+"n": "Kare Ekmek Kaşarlı Tost",
+"p": 80,
+"t": [
+"sandvic",
+"vejetaryen"
+]
+},
+{
+"r": "Pizza City",
+"s": "Quatro Cafe tost",
+"n": "Kare Ekmek Sucuklu Tost",
+"p": 100,
+"t": [
+"sandvic",
+"et"
+]
+},
+{
+"r": "Pizza City",
+"s": "Quatro Cafe tost",
+"n": "Kare Ekmek Karışık Tost",
+"p": 100,
+"t": [
+"sandvic",
+"et"
+]
+},
+{
+"r": "Pilavito",
+"s": "Pilavlar",
+"n": "Nohutlu Pilav",
+"p": 190,
+"t": [
+"pilav",
+"vejetaryen"
+]
+},
+{
+"r": "Pilavito",
+"s": "Pilavlar",
+"n": "Tavuklu Pilav",
+"p": 230,
+"t": [
+"pilav",
+"tavuk"
+]
+},
+{
+"r": "Pilavito",
+"s": "Pilavlar",
+"n": "Tavuk Döner Pilav",
+"p": 230,
+"t": [
+"pilav",
+"tavuk"
+]
+},
+{
+"r": "Pilavito",
+"s": "Pilavlar",
+"n": "Et Döner Pilav",
+"p": 360,
+"t": [
+"pilav",
+"et"
+]
+},
+{
+"r": "Pilavito",
+"s": "Pilavlar",
+"n": "Pilav Üstü Kuru",
+"d": "Kuru fasulye",
+"p": 220,
+"t": [
+"pilav",
+"sulu",
+"vejetaryen"
+]
+},
+{
+"r": "Pilavito",
+"s": "Pilavlar",
+"n": "Baharatlı Tavuk Pilav",
+"p": 260,
+"t": [
+"pilav",
+"tavuk",
+"aci"
+]
+},
+{
+"r": "Pilavito",
+"s": "Pilavlar",
+"n": "Acı Baharatlı Tavuk Pilav",
+"p": 260,
+"t": [
+"pilav",
+"tavuk",
+"aci"
+]
+},
+{
+"r": "Pilavito",
+"s": "Pilavlar",
+"n": "Tavuk Sote Pilav",
+"p": 260,
+"t": [
+"pilav",
+"tavuk",
+"sulu",
+"soslu"
+]
+},
+{
+"r": "Pilavito",
+"s": "Pilavlar",
+"n": "Sporcu Pilavı",
+"p": 290,
+"t": [
+"pilav",
+"tavuk",
+"doyurucu"
+]
+},
+{
+"r": "Pilavito",
+"s": "Pilavlar",
+"n": "Köri Soslu Tavuk Pilav",
+"p": 260,
+"t": [
+"pilav",
+"tavuk",
+"soslu"
+]
+},
+{
+"r": "Pilavito",
+"s": "Pilavlar",
+"n": "Barbekü Soslu Tavuk Pilav",
+"p": 260,
+"t": [
+"pilav",
+"tavuk",
+"soslu"
+]
+},
+{
+"r": "Pilavito",
+"s": "Salatalar",
+"n": "Salata Kovası",
+"p": 110,
+"t": [
+"salata",
+"vejetaryen"
+]
+},
+{
+"r": "Pilavito",
+"s": "Salatalar",
+"n": "Salata Üstü Tavuk",
+"p": 190,
+"t": [
+"salata",
+"tavuk"
+]
+},
+{
+"r": "Pilavito",
+"s": "Salatalar",
+"n": "Ton Balıklı Salata",
+"p": 210,
+"t": [
+"salata",
+"deniz"
+]
+},
+{
+"r": "Pilavito",
+"s": "Ekstralar",
+"n": "Tiftiklenmiş Tavuk",
+"p": 90,
+"t": [
+"tavuk",
+"ekstra"
+]
+},
+{
+"r": "Pilavito",
+"s": "Ekstralar",
+"n": "Pilav (100 g)",
+"p": 90,
+"t": [
+"pilav",
+"vejetaryen",
+"ekstra"
+]
+},
+{
+"r": "Pilavito",
+"s": "Ekstralar",
+"n": "Fasulye",
+"p": 100,
+"t": [
+"sulu",
+"vejetaryen",
+"ekstra"
+]
+},
+{
+"r": "Pilavito",
+"s": "Ekstralar",
+"n": "Tavuk Sote",
+"p": 100,
+"t": [
+"tavuk",
+"sulu",
+"soslu",
+"ekstra"
+]
+},
+{
+"r": "Pilavito",
+"s": "Ekstralar",
+"n": "Baharatlı Tavuk",
+"p": 100,
+"t": [
+"tavuk",
+"aci",
+"ekstra"
+]
+},
+{
+"r": "Pilavito",
+"s": "Ekstralar",
+"n": "Köri Soslu Tavuk",
+"p": 100,
+"t": [
+"tavuk",
+"soslu",
+"ekstra"
+]
+},
+{
+"r": "Pilavito",
+"s": "Ekstralar",
+"n": "Barbekü Soslu Tavuk",
+"p": 100,
+"t": [
+"tavuk",
+"soslu",
+"ekstra"
+]
+},
+{
+"r": "Pilavito",
+"s": "Kampanyalar",
+"n": "Pilav Üstü Tiftiklenmiş Tavuk + Ayran",
+"p": 230,
+"t": [
+"pilav",
+"tavuk",
+"menu"
+]
+},
+{
+"r": "Pilavito",
+"s": "Kampanyalar",
+"n": "Pilav Üstü Tiftiklenmiş Tavuk + Pepsi",
+"p": 270,
+"t": [
+"pilav",
+"tavuk",
+"menu"
+]
+},
+{
+"r": "Pilavito",
+"s": "Kampanyalar",
+"n": "Pilav Üstü Tiftiklenmiş Tavuk + Tatlı + Ayran",
+"p": 290,
+"t": [
+"pilav",
+"tavuk",
+"menu",
+"tatli"
+]
+},
+{
+"r": "Pilavito",
+"s": "İçecekler",
+"n": "Kola",
+"p": 70,
+"t": [
+"icecek"
+]
+},
+{
+"r": "Pilavito",
+"s": "İçecekler",
+"n": "Fanta",
+"p": 70,
+"t": [
+"icecek"
+]
+},
+{
+"r": "Pilavito",
+"s": "İçecekler",
+"n": "Sprite",
+"p": 70,
+"t": [
+"icecek"
+]
+},
+{
+"r": "Pilavito",
+"s": "İçecekler",
+"n": "Fuse Tea",
+"p": 70,
+"t": [
+"icecek"
+]
+},
+{
+"r": "Pilavito",
+"s": "İçecekler",
+"n": "Meyve Suyu",
+"p": 70,
+"t": [
+"icecek"
+]
+},
+{
+"r": "Pilavito",
+"s": "İçecekler",
+"n": "Niğde Gazozu",
+"p": 50,
+"t": [
+"icecek"
+]
+},
+{
+"r": "Pilavito",
+"s": "İçecekler",
+"n": "Şalgam",
+"p": 50,
+"t": [
+"icecek"
+]
+},
+{
+"r": "Pilavito",
+"s": "İçecekler",
+"n": "Red Bull",
+"p": 90,
+"t": [
+"icecek"
+]
+},
+{
+"r": "Pilavito",
+"s": "İçecekler",
+"n": "Dark Blue",
+"p": 50,
+"t": [
+"icecek"
+]
+},
+{
+"r": "Pilavito",
+"s": "İçecekler",
+"n": "Sade Soda",
+"p": 25,
+"t": [
+"icecek"
+]
+},
+{
+"r": "Pilavito",
+"s": "İçecekler",
+"n": "Meyveli Soda",
+"p": 30,
+"t": [
+"icecek"
+]
+},
+{
+"r": "Pilavito",
+"s": "İçecekler",
+"n": "Su",
+"p": 20,
+"t": [
+"icecek"
+]
+}
+]
+}

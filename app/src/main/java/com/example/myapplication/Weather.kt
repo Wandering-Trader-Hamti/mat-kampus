@@ -21,6 +21,18 @@ data class WeatherDay(
     val windMax: Double
 )
 
+/** time: "2026-12-08T13:00" */
+data class WeatherHour(
+    val time: String,
+    val temp: Double,
+    val feels: Double,
+    val rainProb: Int,
+    val rain: Double,
+    val code: Int,
+    val wind: Double,
+    val isDay: Boolean
+)
+
 data class WeatherNow(
     val temp: Double,
     val feels: Double,
@@ -34,6 +46,7 @@ object WeatherRepo {
     private const val URL_STR =
         "https://api.open-meteo.com/v1/forecast?latitude=39.866&longitude=32.735" +
             "&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day" +
+            "&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,wind_speed_10m,is_day" +
             "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max" +
             "&timezone=Europe%2FIstanbul&forecast_days=7"
 
@@ -45,6 +58,11 @@ object WeatherRepo {
         private set
     var fetchedAt: Long by mutableStateOf(0L)
         private set
+    var hours: List<WeatherHour> by mutableStateOf(emptyList())
+        private set
+
+    /** O günün saatlik tahmini (00:00–23:00) */
+    fun hoursFor(date: String): List<WeatherHour> = hours.filter { it.time.startsWith(date) }
 
     @Synchronized
     fun init(ctx: Context) {
@@ -85,6 +103,23 @@ object WeatherRepo {
                 c.optDouble("temperature_2m"), c.optDouble("apparent_temperature"),
                 c.optInt("weather_code"), c.optDouble("wind_speed_10m"), c.optInt("is_day", 1) == 1
             )
+        }
+        o.optJSONObject("hourly")?.let { h ->
+            val ht = h.optJSONArray("time")
+            if (ht != null) {
+                fun hd(name: String, i: Int) = h.optJSONArray(name)?.optDouble(i, 0.0) ?: 0.0
+                hours = (0 until ht.length()).map { i ->
+                    WeatherHour(
+                        ht.getString(i),
+                        hd("temperature_2m", i), hd("apparent_temperature", i),
+                        h.optJSONArray("precipitation_probability")?.optInt(i) ?: 0,
+                        hd("precipitation", i),
+                        h.optJSONArray("weather_code")?.optInt(i) ?: 0,
+                        hd("wind_speed_10m", i),
+                        (h.optJSONArray("is_day")?.optInt(i, 1) ?: 1) == 1
+                    )
+                }
+            }
         }
         val d = o.optJSONObject("daily") ?: return
         val t = d.optJSONArray("time") ?: return

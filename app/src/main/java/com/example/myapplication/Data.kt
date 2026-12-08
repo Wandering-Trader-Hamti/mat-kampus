@@ -71,6 +71,7 @@ data class Settings(
     val examMorning: Boolean = true,
     val examMorningTime: Int = 8 * 60,
     val classReminderMin: Int = 10, // 0 = kapalı
+    val ratingNoteRead: Boolean = false, // yemek puanlama "yakında" notu okundu mu
     val seeded: Boolean = false
 )
 
@@ -224,6 +225,7 @@ object Store {
         .put("examDayBefore", s.examDayBefore).put("examDayBeforeTime", s.examDayBeforeTime)
         .put("examMorning", s.examMorning).put("examMorningTime", s.examMorningTime)
         .put("classReminderMin", s.classReminderMin).put("seeded", s.seeded)
+        .put("ratingNoteRead", s.ratingNoteRead)
 
     private fun parseSettings(str: String?): Settings {
         if (str == null) return Settings()
@@ -259,6 +261,7 @@ object Store {
                 examMorning = o.optBoolean("examMorning", d.examMorning),
                 examMorningTime = o.optInt("examMorningTime", d.examMorningTime),
                 classReminderMin = o.optInt("classReminderMin", d.classReminderMin),
+                ratingNoteRead = o.optBoolean("ratingNoteRead", false),
                 seeded = o.optBoolean("seeded", false)
             )
         } catch (e: Exception) {
