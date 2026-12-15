@@ -49,6 +49,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.myapplication.Dish
 import com.example.myapplication.GUN_KISA
+import com.example.myapplication.FOOD_COURTS
 import com.example.myapplication.MenuRepo
 import com.example.myapplication.Store
 import com.example.myapplication.trShort
@@ -79,8 +80,8 @@ fun MenuScreen() {
             else -> 2
         }
     }
-    // Son sayfa: BAM · City (CityScreen)
-    val svcPager = rememberPagerState(initialPage = initialSvc, pageCount = { SVC_KEYS.size + 1 })
+    // Yemekhane öğünlerinden sonra iki sayfa: City ve BAM yemek alanları (CityScreen)
+    val svcPager = rememberPagerState(initialPage = initialSvc, pageCount = { SVC_KEYS.size + FOOD_COURTS.size })
     val swipe = Store.settings.swipeNav
     val dates = remember(today) { (-3..20).map { today.plusDays(it.toLong()) } }
     val rowState = rememberLazyListState(initialFirstVisibleItemIndex = 2)
@@ -153,7 +154,7 @@ fun MenuScreen() {
                 }
             }
         }
-        val tabNames = SVC_NAMES + "BAM · City"
+        val tabNames = SVC_NAMES + FOOD_COURTS
         val indicatorColor = MaterialTheme.colorScheme.primary
         ScrollableTabRow(
             selectedTabIndex = svcPager.currentPage,
@@ -195,7 +196,7 @@ fun MenuScreen() {
             verticalAlignment = Alignment.Top
         ) { svc ->
             if (svc >= SVC_KEYS.size) {
-                CityScreen()
+                CityScreen(FOOD_COURTS[svc - SVC_KEYS.size])
                 return@HorizontalPager
             }
             val key = sel.toString()

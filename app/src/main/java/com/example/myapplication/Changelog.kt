@@ -5,6 +5,14 @@ data class Release(val code: Int, val name: String, val date: String, val notes:
 
 val CHANGELOG = listOf(
     Release(
+        30, "3.0", "15 Aralık 2026", listOf(
+            "City ve BAM artık Yemek'te ayrı sekmeler. BAM menüleri yakında",
+            "City'ye X Tacos eklendi",
+            "China Box'ta nakit fiyatları: yemeğe dokununca o yemeğin, \"Nakit fiyatlarını göster\" ile hepsinin nakit fiyatı görünüyor",
+            "Yan menü (hamburger) modunda her sayfada ekranın sol kenarından çekince menü parmağınla birlikte kayarak açılıyor"
+        )
+    ),
+    Release(
         29, "2.9", "8 Aralık 2026", listOf(
             "Koyu tema yenilendi: kartlar zeminden daha net ayrılıyor, yazılar daha okunaklı",
             "City yemeklerini kalbe dokunarak favorilerine ekleyebilir, \"Favorilerim\" ile yalnızca onları görebilirsin",

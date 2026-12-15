@@ -1,23 +1,32 @@
 {
 "version": 1,
-"updated": "2026-12-08",
+"updated": "2026-12-15",
 "place": "City",
 "restaurants": [
 {
 "n": "China Box",
-"note": "Gösterilen fiyatlar kart fiyatıdır; nakit ödemede biraz daha ucuz. Hacettepe öğrencilerine özel indirimli fiyatlar."
+"note": "Gösterilen fiyatlar kart fiyatıdır; nakit ödemede %10 indirim var. Hacettepe öğrencilerine özel indirimli fiyatlar.",
+"place": "City"
 },
 {
 "n": "Juicy Burger",
-"note": "Tek / Menü (patates + içecek) fiyatları."
+"note": "Tek / Menü (patates + içecek) fiyatları.",
+"place": "City"
 },
 {
 "n": "Pizza City",
-"note": "Orta boy pizzaların fiyatları henüz eklenmedi."
+"note": "Orta boy pizzaların fiyatları henüz eklenmedi.",
+"place": "City"
 },
 {
 "n": "Pilavito",
-"note": ""
+"note": "",
+"place": "City"
+},
+{
+"n": "X Tacos",
+"note": "Menüdeki Pepsi'yi 20 TL farkla başka bir kutu içecekle (Pepsi Zero, 7Up, Yedigün, Tropicana) değiştirebilirsin.",
+"place": "City"
 }
 ],
 "tags": [
@@ -71,7 +80,7 @@
 ],
 [
 "durum",
-"Dürüm & wrap"
+"Dürüm, wrap & tacos"
 ],
 [
 "sandvic",
@@ -1727,6 +1736,54 @@
 "s": "İçecekler",
 "n": "Su",
 "p": 20,
+"t": [
+"icecek"
+]
+},
+{
+"r": "X Tacos",
+"s": "Tacos",
+"n": "French Tacos",
+"d": "Tavuklu tacos + patates kızartması + Pepsi",
+"p": 250,
+"t": [
+"durum",
+"tavuk",
+"menu",
+"doyurucu"
+]
+},
+{
+"r": "X Tacos",
+"s": "Tacos",
+"n": "Cheddar Peynirli Tacos",
+"d": "Tavuklu tacos + patates kızartması + Pepsi (pet şişe)",
+"p": 300,
+"t": [
+"durum",
+"tavuk",
+"menu",
+"doyurucu"
+]
+},
+{
+"r": "X Tacos",
+"s": "Tacos",
+"n": "Mozerella Peynirli Tacos",
+"d": "Tavuklu tacos + patates kızartması + Pepsi (pet şişe)",
+"p": 300,
+"t": [
+"durum",
+"tavuk",
+"menu",
+"doyurucu"
+]
+},
+{
+"r": "X Tacos",
+"s": "İçecekler",
+"n": "Kahve Çeşitleri",
+"p": 80,
 "t": [
 "icecek"
 ]

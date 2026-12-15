@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.myapplication.CityItem
 import com.example.myapplication.CityRepo
@@ -55,9 +56,9 @@ private sealed interface CityRow {
     data class Food(val item: CityItem) : CityRow
 }
 
-/** BAM · City sekmesi: City restoranlarının menü ve fiyatları; arama, etiket filtresi, sıralama, hata bildirimi */
+/** City / BAM sekmesi: o yemek alanındaki restoranların menü ve fiyatları; arama, etiket filtresi, sıralama, favoriler, hata bildirimi */
 @Composable
-fun CityScreen() {
+fun CityScreen(place: String) {
     val ctx = LocalContext.current
     remember(ctx) { CityRepo.init(ctx) } // menü assets/city.json'dan bir kez okunur
     var query by rememberSaveable { mutableStateOf("") }
@@ -66,17 +67,27 @@ fun CityScreen() {
     var showFilters by rememberSaveable { mutableStateOf(false) }
     var hideMinor by rememberSaveable { mutableStateOf(true) }
     var onlyFav by rememberSaveable { mutableStateOf(false) }
+    var showCash by rememberSaveable { mutableStateOf(false) } // China Box gibi nakitte ucuz olan yerlerde nakit fiyatı
     val tags = remember { mutableStateListOf<String>() }
     var report by remember { mutableStateOf<CityItem?>(null) }
     var reportRest by remember { mutableStateOf<String?>(null) }
     var reportGeneral by remember { mutableStateOf(false) }
+
+    val restaurants = CityRepo.restaurants.filter { it.place == place }
+    if (restaurants.isEmpty()) {
+        FoodCourtComingSoon(place)
+        return
+    }
+    val restNames = restaurants.map { it.name }.toSet()
+    val cashRests = CityRepo.items.filter { it.rest in restNames && it.cash != null }.map { it.rest }.toSet()
 
     val tr = Locale.forLanguageTag("tr")
     val collator = remember { Collator.getInstance(tr) }
     val q = query.trim().lowercase(tr)
     val wantsMinor = tags.any { it in MINOR }
     val filtered = CityRepo.items.filter {
-        (rest == null || it.rest == rest) &&
+        it.rest in restNames &&
+            (rest == null || it.rest == rest) &&
             (!onlyFav || CityRepo.isFav(it)) &&
             tags.all { t -> t in it.tags } &&
             (!hideMinor || wantsMinor || it.tags.none { t -> t in MINOR }) &&
@@ -85,7 +96,7 @@ fun CityScreen() {
     }
     val rows: List<CityRow> = when (sort) {
         0 -> buildList {
-            CityRepo.restaurants.forEach { r ->
+            restaurants.forEach { r ->
                 val its = filtered.filter { it.rest == r.name }
                 if (its.isNotEmpty()) {
                     add(CityRow.Rest(r.name, r.note))
@@ -125,10 +136,10 @@ fun CityScreen() {
                         selected = onlyFav,
                         onClick = { onlyFav = !onlyFav },
                         leadingIcon = { AppIcon(if (onlyFav) Ic.HEART_FILL else Ic.HEART, size = 16.dp, tint = if (onlyFav) FavColor else MaterialTheme.colorScheme.onSurfaceVariant) },
-                        label = { Text("Favorilerim (${CityRepo.favs.size})") }
+                        label = { Text("Favorilerim (${CityRepo.items.count { it.rest in restNames && CityRepo.isFav(it) }})") }
                     )
                     FilterChip(selected = rest == null, onClick = { rest = null }, label = { Text("Tümü") })
-                    CityRepo.restaurants.forEach { r ->
+                    restaurants.forEach { r ->
                         FilterChip(selected = rest == r.name, onClick = { rest = if (rest == r.name) null else r.name }, label = { Text(r.name) })
                     }
                 }
@@ -150,6 +161,14 @@ fun CityScreen() {
                     }
                     if (tags.isNotEmpty()) TextButton(onClick = { tags.clear() }) { Text("Temizle") }
                     Spacer(Modifier.weight(1f))
+                    if (cashRests.isNotEmpty() && sort != 0) {
+                        FilterChip(
+                            selected = showCash,
+                            onClick = { showCash = !showCash },
+                            label = { Text("Nakit") },
+                            modifier = Modifier.padding(end = 6.dp)
+                        )
+                    }
                     FilterChip(
                         selected = hideMinor,
                         onClick = { hideMinor = !hideMinor },
@@ -200,6 +219,13 @@ fun CityScreen() {
                     if (row.note.isNotEmpty()) {
                         Text(row.note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
+                    if (row.name in cashRests) {
+                        FilterChip(
+                            selected = showCash,
+                            onClick = { showCash = !showCash },
+                            label = { Text(if (showCash) "Nakit fiyatları gösteriliyor" else "Nakit fiyatlarını göster") }
+                        )
+                    }
                 }
                 is CityRow.Section -> Text(
                     row.name,
@@ -211,6 +237,7 @@ fun CityScreen() {
                     row.item,
                     showRest = sort != 0,
                     fav = CityRepo.isFav(row.item),
+                    showCash = showCash,
                     onFav = { CityRepo.toggleFav(ctx, row.item) }
                 ) { report = row.item }
             }
@@ -223,9 +250,8 @@ fun CityScreen() {
                     Text("Listede olmayan yemek ya da yanlış bilgi bildir")
                 }
                 Text(
-                    "Fiyatlar City'deki menü panolarından alındı (${CityRepo.updated.split("-").reversed().joinToString(".")}); " +
-                        "o günden sonra değişmiş olabilir. Yanlış bir şey görürsen yemeğin yanındaki bayrağa dokun.\n" +
-                        "BAM menüleri yakında eklenecek.",
+                    "Fiyatlar ${placeAt(place)} menü panolarından alındı (${CityRepo.updated.split("-").reversed().joinToString(".")}); " +
+                        "o günden sonra değişmiş olabilir. Yanlış bir şey görürsen yemeğin yanındaki bayrağa dokun.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -234,12 +260,54 @@ fun CityScreen() {
     }
 
     report?.let { FoodFeedbackDialog(it, null) { report = null } }
-    if (reportGeneral) FoodFeedbackDialog(null, reportRest) { reportGeneral = false }
+    if (reportGeneral) FoodFeedbackDialog(null, reportRest ?: place) { reportGeneral = false }
+}
+
+/** "City'deki", "BAM'daki" (Türkçe ünlü uyumu) */
+private fun placeAt(place: String) = if (place == "BAM") "BAM'daki" else "$place'deki"
+
+/** Henüz restoranı eklenmemiş yemek alanı (şimdilik BAM) */
+@Composable
+private fun FoodCourtComingSoon(place: String) {
+    var report by remember { mutableStateOf(false) }
+    Column(
+        Modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        IconBadge(Ic.FOOD, size = 56.dp)
+        Text("$place yakında", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text(
+            "${placeAt(place).replaceFirstChar { it.uppercase() }} restoranların menü ve fiyatları henüz eklenmedi. Menü fotoğrafları toplanınca bir güncellemeyle gelecek.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
+        OutlinedButton(onClick = { report = true }) {
+            AppIcon(Ic.FLAG, size = 18.dp)
+            Spacer(Modifier.width(8.dp))
+            Text("$place menüsü gönder / öner")
+        }
+    }
+    if (report) FoodFeedbackDialog(null, place) { report = false }
 }
 
 @Composable
-private fun FoodCard(item: CityItem, showRest: Boolean, fav: Boolean, onFav: () -> Unit, onReport: () -> Unit) {
+private fun FoodCard(
+    item: CityItem,
+    showRest: Boolean,
+    fav: Boolean,
+    showCash: Boolean,
+    onFav: () -> Unit,
+    onReport: () -> Unit
+) {
+    // Nakit fiyatı olan yemeğe dokununca o yemeğin nakit fiyatı açılır / kapanır
+    var peek by remember(item) { mutableStateOf(false) }
+    val cashOn = item.cash != null && (showCash || peek)
     Card(
+        onClick = { if (item.cash != null) peek = !peek },
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
     ) {
@@ -263,7 +331,15 @@ private fun FoodCard(item: CityItem, showRest: Boolean, fav: Boolean, onFav: () 
             }
             Spacer(Modifier.width(8.dp))
             Column(horizontalAlignment = Alignment.End) {
-                Text("${item.price} ₺", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                if (cashOn) {
+                    Text("${item.cash} ₺", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                    Text("nakit · kartla ${item.price} ₺", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else {
+                    Text("${item.price} ₺", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    if (item.cash != null) {
+                        Text("nakit için dokun", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
                 item.menu?.let { m ->
                     Text("menü $m ₺", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }

@@ -2,6 +2,10 @@
 
 package com.example.myapplication.ui
 
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.systemGestureExclusion
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Box
@@ -139,8 +143,8 @@ fun KampusApp() {
         }
         ModalNavigationDrawer(
             drawerState = drawer,
-            // Kaydırma açıkken sayfalar arası kaydırmayla çakışmasın diye yalnızca ilk sayfada soldan çekilir
-            gesturesEnabled = drawer.isOpen || !swipe || pager.currentPage == 0 || settingsOpen,
+            // İçerideki kaydırmalar (sayfalar, hava kartı) dokunuşu önce alır; kalan sağa çekme menüyü parmakla açar
+            gesturesEnabled = true,
             drawerContent = {
                 ModalDrawerSheet(drawerContainerColor = MaterialTheme.colorScheme.surfaceContainer) {
                     Spacer(Modifier.height(20.dp))
@@ -186,6 +190,20 @@ fun KampusApp() {
                 ) {
                     CompositionLocalProvider(LocalMenuAction provides { scope.launch { drawer.open() } }) {
                         body()
+                    }
+                    // Sol kenar şeridi: altındaki sayfa kaydırması dokunuşu almaz, sürükleme doğrudan yan menüye gider;
+                    // böylece menü parmakla birlikte kayarak açılır (her sayfada)
+                    if (!drawer.isOpen) {
+                        Box(
+                            Modifier
+                                .align(Alignment.CenterStart)
+                                .fillMaxHeight()
+                                .width(20.dp)
+                                .systemGestureExclusion()
+                                .pointerInput(Unit) {
+                                    awaitPointerEventScope { while (true) awaitPointerEvent() }
+                                }
+                        )
                     }
                 }
             }

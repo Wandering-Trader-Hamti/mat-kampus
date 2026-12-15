@@ -18,9 +18,12 @@ data class CityItem(
     val tags: List<String>
 )
 
-data class CityRest(val name: String, val note: String)
+data class CityRest(val name: String, val note: String, val place: String)
 
-/** City yemek alanındaki restoranların menüleri (assets/city.json). */
+/** Kampüsteki yemek alanları; Yemek sekmesinde yemekhaneden sonra ayrı sekmeler olarak görünür */
+val FOOD_COURTS = listOf("City", "BAM")
+
+/** City ve BAM yemek alanlarındaki restoranların menüleri (assets/city.json). */
 object CityRepo {
     var items: List<CityItem> by mutableStateOf(emptyList())
         private set
@@ -65,7 +68,7 @@ object CityRepo {
     private fun parse(o: JSONObject) {
         updated = o.optString("updated")
         val r = o.getJSONArray("restaurants")
-        restaurants = (0 until r.length()).map { r.getJSONObject(it).let { x -> CityRest(x.getString("n"), x.optString("note")) } }
+        restaurants = (0 until r.length()).map { r.getJSONObject(it).let { x -> CityRest(x.getString("n"), x.optString("note"), x.optString("place", "City")) } }
         val t = o.getJSONArray("tags")
         tags = (0 until t.length()).map { t.getJSONArray(it).let { a -> a.getString(0) to a.getString(1) } }
         val a = o.getJSONArray("items")
