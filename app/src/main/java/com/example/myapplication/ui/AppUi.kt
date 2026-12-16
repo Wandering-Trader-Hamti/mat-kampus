@@ -2,10 +2,8 @@
 
 package com.example.myapplication.ui
 
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Box
@@ -15,18 +13,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
-import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -108,6 +103,8 @@ fun KampusApp() {
             HorizontalPager(
                 state = pager,
                 userScrollEnabled = swipe,
+                // Yan menü sağdaysa sayfa sırası da aynalanır: Ana Sayfa'da sola çekmek menüyü açar, sağa çekmek diğer sekmelere geçer
+                reverseLayout = Store.settings.navStyle == 1 && Store.settings.drawerRight,
                 beyondViewportPageCount = 1, // komşu sayfalar önceden hazır, kaydırma takılmasın
                 key = { it },
                 modifier = Modifier.fillMaxSize(),
@@ -125,8 +122,17 @@ fun KampusApp() {
         }
     }
 
+    // Tanıtım turu başka bir ana sekmeye götürmek isterse
+    LaunchedEffect(TourNav.mainPage) {
+        TourNav.mainPage?.let {
+            settingsOpen = false
+            pager.scrollToPage(it)
+        }
+    }
+
     if (Store.settings.navStyle == 1) {
-        val drawer = rememberDrawerState(DrawerValue.Closed)
+        val right = Store.settings.drawerRight
+        val drawer = rememberSideDrawerState()
         BackHandler(enabled = drawer.isOpen) { scope.launch { drawer.close() } }
         // Tanıtım turu: sekme adımlarında yan menüyü açıp ilgili satırı göster
         val tourStep = TourTargets.active
@@ -141,12 +147,17 @@ fun KampusApp() {
                 drawer.close()
             }
         }
-        ModalNavigationDrawer(
-            drawerState = drawer,
-            // İçerideki kaydırmalar (sayfalar, hava kartı) dokunuşu önce alır; kalan sağa çekme menüyü parmakla açar
-            gesturesEnabled = true,
+        SideDrawer(
+            state = drawer,
+            right = right,
+            anywhere = !swipe,
             drawerContent = {
-                ModalDrawerSheet(drawerContainerColor = MaterialTheme.colorScheme.surfaceContainer) {
+                ModalDrawerSheet(
+                    drawerContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    drawerShape = if (right) RoundedCornerShape(topStart = 16.dp, bottomStart = 16.dp)
+                    else RoundedCornerShape(topEnd = 16.dp, bottomEnd = 16.dp),
+                    modifier = Modifier.width(DRAWER_WIDTH)
+                ) {
                     Spacer(Modifier.height(20.dp))
                     Text(
                         "Mat Kampüs",
@@ -190,20 +201,6 @@ fun KampusApp() {
                 ) {
                     CompositionLocalProvider(LocalMenuAction provides { scope.launch { drawer.open() } }) {
                         body()
-                    }
-                    // Sol kenar şeridi: altındaki sayfa kaydırması dokunuşu almaz, sürükleme doğrudan yan menüye gider;
-                    // böylece menü parmakla birlikte kayarak açılır (her sayfada)
-                    if (!drawer.isOpen) {
-                        Box(
-                            Modifier
-                                .align(Alignment.CenterStart)
-                                .fillMaxHeight()
-                                .width(20.dp)
-                                .systemGestureExclusion()
-                                .pointerInput(Unit) {
-                                    awaitPointerEventScope { while (true) awaitPointerEvent() }
-                                }
-                        )
                     }
                 }
             }

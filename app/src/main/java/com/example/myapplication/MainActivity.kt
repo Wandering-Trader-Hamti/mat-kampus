@@ -25,6 +25,7 @@ class MainActivity : ComponentActivity() {
         WeatherRepo.init(this)
         Journal.init(this)
         NewsRepo.init(this)
+        Budget.init(this)
         Notifier.ensureChannels(this)
         if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
@@ -59,12 +60,18 @@ class MainActivity : ComponentActivity() {
                         val st = Store.settings
                         if (!st.tourDone) {
                             com.example.myapplication.ui.TourOverlay(
-                                onFinish = { Store.updateSettings { it.copy(tourDone = true, lastSeenVersion = current) } }
+                                onFinish = { Store.updateSettings { it.copy(tourDone = true, budgetTourDone = true, lastSeenVersion = current) } }
                             )
                         } else if (st.lastSeenVersion < current) {
                             com.example.myapplication.ui.WhatsNewDialog(st.lastSeenVersion) {
                                 Store.updateSettings { it.copy(lastSeenVersion = current) }
                             }
+                        } else if (!st.budgetTourDone) {
+                            // Yemek bütçesi tanıtımı: güncelleyenler de görür, Yemek sekmesine götürür
+                            com.example.myapplication.ui.TourOverlay(
+                                steps = com.example.myapplication.ui.BUDGET_TOUR,
+                                onFinish = { Store.updateSettings { it.copy(budgetTourDone = true) } }
+                            )
                         }
                     }
                 }

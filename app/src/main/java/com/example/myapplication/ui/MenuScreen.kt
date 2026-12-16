@@ -52,6 +52,11 @@ import com.example.myapplication.GUN_KISA
 import com.example.myapplication.FOOD_COURTS
 import com.example.myapplication.MenuRepo
 import com.example.myapplication.Store
+import androidx.compose.runtime.LaunchedEffect
+import com.example.myapplication.Budget
+import android.widget.Toast
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Button
 import com.example.myapplication.trShort
 import com.example.myapplication.ui.theme.FavColor
 import com.example.myapplication.hm
@@ -65,6 +70,10 @@ import java.util.Locale
 
 private val SVC_KEYS = listOf("sabah", "ogle", "aksam", "vegan")
 private val SVC_NAMES = listOf("Kahvaltı", "Öğle", "Akşam", "Vegan")
+
+/** Yemek'teki alt sayfalar: öğünler, sonra City ve BAM, en sonda Bütçe */
+val PAGE_CITY get() = SVC_KEYS.size
+val PAGE_BUDGET get() = SVC_KEYS.size + FOOD_COURTS.size
 
 @Composable
 fun MenuScreen() {
@@ -81,7 +90,11 @@ fun MenuScreen() {
         }
     }
     // Yemekhane öğünlerinden sonra iki sayfa: City ve BAM yemek alanları (CityScreen)
-    val svcPager = rememberPagerState(initialPage = initialSvc, pageCount = { SVC_KEYS.size + FOOD_COURTS.size })
+    val svcPager = rememberPagerState(initialPage = initialSvc, pageCount = { PAGE_BUDGET + 1 })
+    // Tanıtım turu istediği alt sayfaya geçer
+    LaunchedEffect(TourNav.mealPage) {
+        TourNav.mealPage?.let { svcPager.animateScrollToPage(it) }
+    }
     val swipe = Store.settings.swipeNav
     val dates = remember(today) { (-3..20).map { today.plusDays(it.toLong()) } }
     val rowState = rememberLazyListState(initialFirstVisibleItemIndex = 2)
@@ -154,7 +167,8 @@ fun MenuScreen() {
                 }
             }
         }
-        val tabNames = SVC_NAMES + FOOD_COURTS
+        val cartN = Budget.cart.size
+        val tabNames = SVC_NAMES + FOOD_COURTS + (if (cartN > 0) "Bütçe · $cartN" else "Bütçe")
         val indicatorColor = MaterialTheme.colorScheme.primary
         ScrollableTabRow(
             selectedTabIndex = svcPager.currentPage,
@@ -195,6 +209,10 @@ fun MenuScreen() {
             modifier = Modifier.fillMaxSize(),
             verticalAlignment = Alignment.Top
         ) { svc ->
+            if (svc == PAGE_BUDGET) {
+                BudgetScreen()
+                return@HorizontalPager
+            }
             if (svc >= SVC_KEYS.size) {
                 CityScreen(FOOD_COURTS[svc - SVC_KEYS.size])
                 return@HorizontalPager
@@ -304,6 +322,10 @@ fun MenuScreen() {
                     service == null || service.dishes.isEmpty() -> item { InfoText("Bu öğün için menü yok.") }
                     else -> {
                         item {
+                            val mealName = if (SVC_KEYS[svc] == "vegan") "Vegan öğle yemeği" else "${SVC_NAMES[svc]} yemeği"
+                            MealEatBar(mealName, service.dishes.firstOrNull { it.isMain }?.name ?: service.dishes.first().name)
+                        }
+                        item {
                             val kcal = service.dishes.sumOf { it.kcal }
                             if (kcal > 0) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -330,6 +352,50 @@ fun MenuScreen() {
                         modifier = Modifier.padding(top = 8.dp)
                     )
                 }
+            }
+        }
+    }
+}
+
+/** Yemekhane öğününü bütçeye ekleme: "Yedim" (fiyat ödeme şekline göre) */
+@Composable
+private fun MealEatBar(mealName: String, mainDish: String) {
+    val ctx = LocalContext.current
+    val price = Budget.mealPrice()
+    val payName = Budget.PAY_NAMES[Budget.config.payType]
+    val label = "$mealName · $mainDish"
+    Card(
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+        modifier = Modifier.tourTarget("mealEat")
+    ) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                AppIcon(Ic.WALLET, size = 18.dp, tint = MaterialTheme.colorScheme.onSecondaryContainer)
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    "Bu öğünü yedin mi?",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    "$payName · $price ₺",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                )
+            }
+            Button(
+                onClick = {
+                    Budget.eatOne(ctx, label, "Yemekhane", price)
+                    Toast.makeText(ctx, "Bütçene eklendi: $price ₺", Toast.LENGTH_SHORT).show()
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                AppIcon(Ic.CHECK, size = 18.dp, tint = MaterialTheme.colorScheme.onPrimary)
+                Spacer(Modifier.width(6.dp))
+                Text("Yedim")
             }
         }
     }

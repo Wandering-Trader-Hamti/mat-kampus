@@ -28,7 +28,7 @@ enum class Ic {
     EXAM, HOMEWORK, BELL, CLOCK, FLAME, PIN, STAR, CHEVRON_L, CHEVRON_R, PLUS, REFRESH,
     HEART, HEART_FILL, PALETTE, BOOK, MEGAPHONE, TAG, IMAGE, INSTA, CLIPBOARD, TRASH, BACK, EXTERNAL,
     SUN, MOON, CLOUD, PARTLY, PARTLY_NIGHT, DRIZZLE, RAIN, HEAVY_RAIN, SHOWER, SLEET, SNOW, SNOWFLAKE,
-    STORM, FOG, WIND, DROP, THERMO, FLAG, SEARCH, SORT, MAIL, FILTER
+    STORM, FOG, WIND, DROP, THERMO, FLAG, SEARCH, SORT, MAIL, FILTER, CART, CHECK, WALLET
 }
 
 @Composable
@@ -299,6 +299,17 @@ private fun DrawScope.drawIc(ic: Ic, c: Color, c2: Color) {
             path { moveTo(14f, 4.5f); lineTo(19.5f, 4.5f); lineTo(19.5f, 10f) }
             line(19.5f, 4.5f, 11f, 13f)
             path { moveTo(17f, 13.5f); lineTo(17f, 19.5f); lineTo(4.5f, 19.5f); lineTo(4.5f, 7f); lineTo(10.5f, 7f) }
+        }
+        Ic.CART -> {
+            path { moveTo(3f, 4.5f); lineTo(5.5f, 4.5f); lineTo(8f, 15.5f); lineTo(18f, 15.5f); lineTo(20.5f, 8f); lineTo(6.5f, 8f) }
+            circle(9f, 19.5f, 1.4f)
+            circle(17f, 19.5f, 1.4f)
+        }
+        Ic.CHECK -> { path { moveTo(4.5f, 12.5f); lineTo(9.5f, 17.5f); lineTo(19.5f, 6.5f) } }
+        Ic.WALLET -> {
+            rrect(3.5f, 6.5f, 20.5f, 19f, 2.5f)
+            path { moveTo(5f, 6.5f); lineTo(16f, 3.5f); lineTo(17f, 6.5f) }
+            rrect(14f, 11f, 20.5f, 15f, 1.5f)
         }
         Ic.FLAG -> {
             line(5.5f, 3.5f, 5.5f, 21f)

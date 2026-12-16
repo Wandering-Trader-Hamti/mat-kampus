@@ -23,10 +23,18 @@ data class NewsItem(
     val isNew: Boolean
 )
 
-/** mat.hacettepe.edu.tr duyuruları (Genel + Ders ve Sınav) */
+/**
+ * mat.hacettepe.edu.tr duyuruları (Genel + Ders ve Sınav).
+ * Site sayfaları eski bir kopyayı gönderiyor; güncel duyuruları tarayıcıda sitenin kendi veri servisinden
+ * (hacettepemath.vercel.app/api/content) yüklüyor. Biz de önce oradan okuyoruz, olmazsa sayfaya bakıyoruz.
+ */
 object NewsRepo {
     private const val BASE = "https://mat.hacettepe.edu.tr"
     private val PAGES = listOf("genel" to "$BASE/duyurular/", "ders" to "$BASE/duyurular/ders-sinav/")
+    private const val API = "https://hacettepemath.vercel.app/api/content?k="
+    /** kategori → (API anahtarı) */
+    private val API_KEYS = listOf("genel" to "announcements", "ders" to "examNotices")
+    private const val MAX_PER_CAT = 150
 
     private var prefs: SharedPreferences? = null
 
@@ -76,7 +84,7 @@ object NewsRepo {
                     },
                     o.optBoolean("n")
                 )
-            }
+            }.filter { it.category != "etkinlik" } // 3.1 denemesindeki seminer kayıtları
         } catch (_: Exception) {
             emptyList()
         }
@@ -92,11 +100,21 @@ object NewsRepo {
         lastError = null
         try {
             val all = mutableListOf<NewsItem>()
-            for ((cat, url) in PAGES) {
-                try {
-                    all += parse(cat, fetch(url))
+            for ((i, pair) in API_KEYS.withIndex()) {
+                val (cat, key) = pair
+                val fromApi = try {
+                    parseApi(cat, key, fetch(API + key))
                 } catch (_: Exception) {
+                    emptyList()
                 }
+                // Servis yanıt vermezse sitenin sayfasına bak (daha eski olabilir)
+                all += fromApi.ifEmpty {
+                    try {
+                        parse(cat, fetch(PAGES[i].second))
+                    } catch (_: Exception) {
+                        emptyList()
+                    }
+                }.take(MAX_PER_CAT)
             }
             if (all.isEmpty()) {
                 lastError = "Duyurular alınamadı. İnternet bağlantını kontrol et."
@@ -104,7 +122,9 @@ object NewsRepo {
             }
             val oldIds = items.map { it.id }.toSet()
             val sorted = all.distinctBy { it.id }.sortedByDescending { it.date }
-            val fresh = if (oldIds.isEmpty()) emptyList() else sorted.filter { it.id !in oldIds }
+            // Yeni bir kaynak (ör. etkinlikler) ilk kez geldiğinde hepsini "yeni" sayıp bildirim yağdırma
+            val oldCats = items.map { it.category }.toSet()
+            val fresh = if (oldIds.isEmpty()) emptyList() else sorted.filter { it.id !in oldIds && it.category in oldCats }
             val freshIds = fresh.map { it.id }.toSet()
             items = sorted.map { if (it.id in freshIds) it.copy(isNew = true) else it }
             fetchedAt = System.currentTimeMillis()
@@ -119,7 +139,15 @@ object NewsRepo {
         val con = URL(url).openConnection() as HttpURLConnection
         con.connectTimeout = 10_000
         con.readTimeout = 15_000
-        con.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) MatKampus/2.3")
+        con.instanceFollowRedirects = true
+        con.useCaches = false
+        // Bazı sunucular tanımadığı istemcilere eski/önbellekteki sayfayı verebiliyor; tarayıcı gibi görün
+        con.setRequestProperty(
+            "User-Agent",
+            "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36"
+        )
+        con.setRequestProperty("Cache-Control", "no-cache")
+        con.setRequestProperty("Accept-Language", "tr-TR,tr;q=0.9")
         try {
             return con.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
         } finally {
@@ -163,6 +191,33 @@ object NewsRepo {
             NewsItem(
                 (cat + "|" + mainDate + "|" + title).hashCode().toString(),
                 cat, dateText, iso, title, url, atts, isNew
+            )
+        }
+    }
+
+    /** Sitenin veri servisinden gelen JSON: {"announcements":[{id,date,badge,title,pdfUrl,updatedDate,subLinks:[{label,url}]}]} */
+    fun parseApi(cat: String, key: String, json: String): List<NewsItem> {
+        val arr = JSONObject(json).optJSONArray(key) ?: return emptyList()
+        return (0 until arr.length()).mapNotNull { i ->
+            val o = arr.optJSONObject(i) ?: return@mapNotNull null
+            val title = clean(o.optString("title"))
+            if (title.isEmpty()) return@mapNotNull null
+            val date = o.optString("date").trim()
+            val upd = o.optString("updatedDate").trim()
+            val dateText = if (upd.isNotEmpty()) "$date · Güncelleme: $upd" else date
+            val subs = o.optJSONArray("subLinks")
+            val atts = if (subs == null) emptyList() else (0 until subs.length()).mapNotNull { j ->
+                val x = subs.optJSONObject(j) ?: return@mapNotNull null
+                val u = x.optString("url")
+                if (u.isEmpty()) null else clean(x.optString("label")).ifEmpty { "Bağlantı" } to abs(u)
+            }
+            val pdf = o.optString("pdfUrl")
+            val url = if (pdf.isNotEmpty()) abs(pdf) else atts.firstOrNull()?.second ?: ""
+            val iso = ImportParser.parseDate(date)?.toString() ?: ""
+            NewsItem(
+                // Kimlik eski sürümlerdekiyle aynı kalsın: aynı duyuru "yeni" diye tekrar bildirilmesin
+                (cat + "|" + date + "|" + title).hashCode().toString(),
+                cat, dateText, iso, title, url, atts, o.optString("badge").equals("yeni", ignoreCase = true)
             )
         }
     }

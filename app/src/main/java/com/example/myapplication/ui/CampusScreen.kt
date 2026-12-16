@@ -158,7 +158,14 @@ fun NewsCard(n: NewsItem, compact: Boolean = false) {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
     ) {
         Row(Modifier.padding(14.dp)) {
-            IconBadge(if (n.category == "ders") Ic.EXAM else Ic.MEGAPHONE, size = 36.dp)
+            IconBadge(
+                when (n.category) {
+                    "ders" -> Ic.EXAM
+                    "etkinlik" -> Ic.CALENDAR
+                    else -> Ic.MEGAPHONE
+                },
+                size = 36.dp
+            )
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

@@ -42,6 +42,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.myapplication.CityItem
+import com.example.myapplication.Budget
+import android.widget.Toast
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.lazy.rememberLazyListState
 import com.example.myapplication.CityRepo
 import com.example.myapplication.ui.theme.FavColor
 import java.text.Collator
@@ -70,6 +75,9 @@ fun CityScreen(place: String) {
     var showCash by rememberSaveable { mutableStateOf(false) } // China Box gibi nakitte ucuz olan yerlerde nakit fiyatı
     val tags = remember { mutableStateListOf<String>() }
     var report by remember { mutableStateOf<CityItem?>(null) }
+    // Tek / Menü seçimi bekleyen alım: (yemek, yedim mi (false = sepete), nakit mi)
+    var buying by remember { mutableStateOf<Triple<CityItem, Boolean, Boolean>?>(null) }
+    val listState = rememberLazyListState()
     var reportRest by remember { mutableStateOf<String?>(null) }
     var reportGeneral by remember { mutableStateOf(false) }
 
@@ -112,8 +120,16 @@ fun CityScreen(place: String) {
         else -> filtered.sortedWith(compareBy<CityItem, String>(collator) { it.name }).map { CityRow.Food(it) }
     }
 
+    // Tanıtım turu "Sepete ekle / Yedim" adımında ilk yemeğe kaydır
+    val firstFoodIndex = 1 + (if (filtered.isEmpty()) 1 else 0) + rows.indexOfFirst { it is CityRow.Food }.coerceAtLeast(0)
+    LaunchedEffect(TourTargets.active) {
+        if (TourTargets.active == "cityActions") runCatching { listState.animateScrollToItem((firstFoodIndex - 1).coerceAtLeast(0)) }
+    }
+    val firstFood = (rows.firstOrNull { it is CityRow.Food } as? CityRow.Food)?.item
+
     LazyColumn(
         Modifier.fillMaxSize(),
+        state = listState,
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
@@ -238,7 +254,12 @@ fun CityScreen(place: String) {
                     showRest = sort != 0,
                     fav = CityRepo.isFav(row.item),
                     showCash = showCash,
-                    onFav = { CityRepo.toggleFav(ctx, row.item) }
+                    tourFirst = row.item === firstFood,
+                    onFav = { CityRepo.toggleFav(ctx, row.item) },
+                    onBuy = { eat, cash ->
+                        if (row.item.menu != null) buying = Triple(row.item, eat, cash)
+                        else buyItem(ctx, row.item, eat, cash, menu = false)
+                    }
                 ) { report = row.item }
             }
         }
@@ -260,7 +281,41 @@ fun CityScreen(place: String) {
     }
 
     report?.let { FoodFeedbackDialog(it, null) { report = null } }
+    buying?.let { (item, eat, cash) ->
+        AlertDialog(
+            onDismissRequest = { buying = null },
+            title = { Text(item.name) },
+            text = { Text(if (eat) "Hangisini yedin?" else "Hangisini sepete ekleyelim?") },
+            confirmButton = {
+                TextButton(onClick = { buyItem(ctx, item, eat, cash, menu = true); buying = null }) {
+                    Text("Menü · ${item.menu} ₺")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { buyItem(ctx, item, eat, cash, menu = false); buying = null }) {
+                    Text("Tek · ${item.price} ₺")
+                }
+            }
+        )
+    }
     if (reportGeneral) FoodFeedbackDialog(null, reportRest ?: place) { reportGeneral = false }
+}
+
+/** City yemeğini bütçeye ekle: eat = hemen düş, değilse sepete */
+private fun buyItem(ctx: android.content.Context, item: CityItem, eat: Boolean, cash: Boolean, menu: Boolean) {
+    val price = when {
+        menu && item.menu != null -> item.menu
+        cash && item.cash != null -> item.cash
+        else -> item.price
+    }
+    val name = item.name + if (menu) " (menü)" else ""
+    if (eat) {
+        Budget.eatOne(ctx, name, item.rest, price)
+        Toast.makeText(ctx, "Bütçene eklendi: $price ₺", Toast.LENGTH_SHORT).show()
+    } else {
+        Budget.addToCart(ctx, name, item.rest, price)
+        Toast.makeText(ctx, "Sepete eklendi (Bütçe sekmesi)", Toast.LENGTH_SHORT).show()
+    }
 }
 
 /** "City'deki", "BAM'daki" (Türkçe ünlü uyumu) */
@@ -300,7 +355,9 @@ private fun FoodCard(
     showRest: Boolean,
     fav: Boolean,
     showCash: Boolean,
+    tourFirst: Boolean,
     onFav: () -> Unit,
+    onBuy: (eat: Boolean, cash: Boolean) -> Unit,
     onReport: () -> Unit
 ) {
     // Nakit fiyatı olan yemeğe dokununca o yemeğin nakit fiyatı açılır / kapanır
@@ -311,7 +368,7 @@ private fun FoodCard(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
     ) {
-        Row(Modifier.padding(start = 14.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(start = 14.dp, top = 10.dp, bottom = 0.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 if (showRest) {
                     Text(
@@ -353,6 +410,24 @@ private fun FoodCard(
             }
             IconButton(onClick = onReport, modifier = Modifier.padding(end = 4.dp).size(40.dp)) {
                 AppIcon(Ic.FLAG, size = 18.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        // Bütçe: sepete ekle / yedim
+        Row(
+            Modifier
+                .padding(start = 8.dp, end = 8.dp, bottom = 6.dp)
+                .then(if (tourFirst) Modifier.tourTarget("cityActions") else Modifier),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            TextButton(onClick = { onBuy(false, cashOn) }) {
+                AppIcon(Ic.CART, size = 16.dp, tint = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.width(6.dp))
+                Text("Sepete ekle")
+            }
+            TextButton(onClick = { onBuy(true, cashOn) }) {
+                AppIcon(Ic.CHECK, size = 16.dp, tint = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.width(6.dp))
+                Text("Yedim")
             }
         }
     }

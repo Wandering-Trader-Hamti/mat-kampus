@@ -177,8 +177,25 @@ fun SettingsScreen(onBack: () -> Unit, onReplayTour: () -> Unit) {
                     label = { Text("Yan menü (☰)") }
                 )
             }
+            if (s.navStyle == 1) {
+                FieldLabel("Yan menü hangi taraftan açılsın?")
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = !s.drawerRight,
+                        onClick = { Store.updateSettings { it.copy(drawerRight = false) } },
+                        label = { Text("Soldan (solak)") }
+                    )
+                    FilterChip(
+                        selected = s.drawerRight,
+                        onClick = { Store.updateSettings { it.copy(drawerRight = true) } },
+                        label = { Text("Sağdan (sağlak)") }
+                    )
+                }
+            }
             Text(
-                "Yan menü: sol üstteki butona dokunarak ya da ekranı soldan sağa çekerek açılır.",
+                if (s.drawerRight && s.navStyle == 1)
+                    "Yan menü: üstteki ☰ butonuna dokunarak ya da ekranın sağ kısmından sola çekerek açılır."
+                else "Yan menü: üstteki ☰ butonuna dokunarak ya da ekranın sol kısmından sağa çekerek açılır.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -335,7 +352,14 @@ fun SettingsScreen(onBack: () -> Unit, onReplayTour: () -> Unit) {
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary
             )
-            r.notes.take(3).forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
+            r.notes.take(3).forEach { n ->
+                val (kind, text) = com.example.myapplication.parseNote(n)
+                Row(verticalAlignment = Alignment.Top) {
+                    NoteTag(kind)
+                    Spacer(Modifier.width(6.dp))
+                    Text(text, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                }
+            }
             if (r.notes.size > 3) {
                 Text(
                     "ve ${r.notes.size - 3} değişiklik daha…",
@@ -385,6 +409,31 @@ fun SettingsScreen(onBack: () -> Unit, onReplayTour: () -> Unit) {
                     )
                     Text(
                         "Fikir, tasarım ve testler",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                val img = ImageBitmap.imageResource(R.drawable.lambys)
+                Image(
+                    painter = BitmapPainter(img, filterQuality = FilterQuality.None),
+                    contentDescription = "Lamby's",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(64.dp)
+                        .clip(CircleShape)
+                        .border(2.dp, MaterialTheme.colorScheme.primary, CircleShape)
+                )
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        "Lamby's",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        "Duygusal destek",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

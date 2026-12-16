@@ -36,6 +36,31 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.myapplication.CHANGELOG
 import com.example.myapplication.Release
+import com.example.myapplication.NoteKind
+import com.example.myapplication.parseNote
+import androidx.compose.ui.graphics.Color
+
+/** Yeşil: yenilik, kırmızı: hata düzeltme, mavi: güncelleme */
+fun noteColor(k: NoteKind) = when (k) {
+    NoteKind.YENI -> Color(0xFF2EB67D)
+    NoteKind.DUZELTME -> Color(0xFFE5484D)
+    NoteKind.GUNCELLEME -> Color(0xFF5B8DEF)
+}
+
+@Composable
+fun NoteTag(k: NoteKind) {
+    val c = noteColor(k)
+    Text(
+        k.label,
+        style = MaterialTheme.typography.labelSmall,
+        fontWeight = FontWeight.Bold,
+        color = c,
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(c.copy(alpha = 0.16f))
+            .padding(horizontal = 8.dp, vertical = 2.dp)
+    )
+}
 
 @Composable
 private fun ReleaseBlock(r: Release, latest: Boolean) {
@@ -50,16 +75,10 @@ private fun ReleaseBlock(r: Release, latest: Boolean) {
             Text(r.date, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         r.notes.forEach { n ->
-            Row(verticalAlignment = Alignment.Top) {
-                Box(
-                    Modifier
-                        .padding(top = 8.dp)
-                        .size(5.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primary)
-                )
-                Spacer(Modifier.width(10.dp))
-                Text(n, style = MaterialTheme.typography.bodyMedium)
+            val (kind, text) = parseNote(n)
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                NoteTag(kind)
+                Text(text, style = MaterialTheme.typography.bodyMedium)
             }
         }
     }

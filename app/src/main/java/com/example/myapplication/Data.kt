@@ -72,6 +72,8 @@ data class Settings(
     val examMorningTime: Int = 8 * 60,
     val classReminderMin: Int = 10, // 0 = kapalı
     val ratingNoteRead: Boolean = false, // yemek puanlama "yakında" notu okundu mu
+    val budgetTourDone: Boolean = false, // yemek bütçesi tanıtımı gösterildi mi
+    val drawerRight: Boolean = false, // yan menü sağdan açılsın (sağlak kullanım)
     val seeded: Boolean = false
 )
 
@@ -226,6 +228,7 @@ object Store {
         .put("examMorning", s.examMorning).put("examMorningTime", s.examMorningTime)
         .put("classReminderMin", s.classReminderMin).put("seeded", s.seeded)
         .put("ratingNoteRead", s.ratingNoteRead)
+        .put("budgetTourDone", s.budgetTourDone).put("drawerRight", s.drawerRight)
 
     private fun parseSettings(str: String?): Settings {
         if (str == null) return Settings()
@@ -262,6 +265,8 @@ object Store {
                 examMorningTime = o.optInt("examMorningTime", d.examMorningTime),
                 classReminderMin = o.optInt("classReminderMin", d.classReminderMin),
                 ratingNoteRead = o.optBoolean("ratingNoteRead", false),
+                budgetTourDone = o.optBoolean("budgetTourDone", false),
+                drawerRight = o.optBoolean("drawerRight", false),
                 seeded = o.optBoolean("seeded", false)
             )
         } catch (e: Exception) {
