@@ -1,6 +1,6 @@
 {
 "version": 1,
-"updated": "2026-12-15",
+"updated": "2026-12-19",
 "place": "City",
 "restaurants": [
 {
@@ -15,7 +15,7 @@
 },
 {
 "n": "Pizza City",
-"note": "Orta boy pizzaların fiyatları henüz eklenmedi.",
+"note": "Pizza City, Quatro Cafe tostları ve Quattro Pastane aynı tezgahta. Pizzalar orta boy.",
 "place": "City"
 },
 {
@@ -85,6 +85,10 @@
 [
 "sandvic",
 "Sandviç & tost"
+],
+[
+"pizza",
+"Pizza"
 ],
 [
 "corba",
@@ -1366,10 +1370,467 @@
 "r": "Pizza City",
 "s": "Quatro Cafe tost",
 "n": "Kare Ekmek Karışık Tost",
+"d": "Kaşar peyniri, sucuk",
 "p": 100,
 "t": [
 "sandvic",
 "et"
+]
+},
+{
+"r": "Pizza City",
+"s": "Quatro Cafe tost",
+"n": "Bazlama Kaşarlı Tost",
+"p": 100,
+"t": [
+"sandvic",
+"vejetaryen"
+]
+},
+{
+"r": "Pizza City",
+"s": "Quatro Cafe tost",
+"n": "Bazlama Sucuklu Tost",
+"p": 120,
+"t": [
+"sandvic",
+"et"
+]
+},
+{
+"r": "Pizza City",
+"s": "Quatro Cafe tost",
+"n": "Bazlama Karışık Tost",
+"d": "Kaşar peyniri, sucuk",
+"p": 120,
+"t": [
+"sandvic",
+"et"
+]
+},
+{
+"r": "Pizza City",
+"s": "Quatro Cafe tost",
+"n": "Bazlama Kavurmalı Tost",
+"d": "Kavurma, kaşar peyniri",
+"p": 200,
+"t": [
+"sandvic",
+"et",
+"doyurucu"
+]
+},
+{
+"r": "Pizza City",
+"s": "Quatro Cafe tost",
+"n": "Ayvalık Tostu",
+"d": "Kaşar peyniri, salam, sucuk, Rus salatası",
+"p": 120,
+"t": [
+"sandvic",
+"et"
+]
+},
+{
+"r": "Pizza City",
+"s": "Quatro Cafe tost",
+"n": "Kumru",
+"d": "Sosis, sucuk, kaşar peyniri, özel sos",
+"p": 120,
+"t": [
+"sandvic",
+"et"
+]
+},
+{
+"r": "Pizza City",
+"s": "Pizzalar (orta boy)",
+"n": "Margarita Pizza",
+"d": "Mozzarella peyniri, özel pizza sosu",
+"p": 200,
+"t": [
+"pizza",
+"doyurucu",
+"vejetaryen"
+]
+},
+{
+"r": "Pizza City",
+"s": "Pizzalar (orta boy)",
+"n": "Pepperoni Pizza",
+"d": "Pepperoni, mozzarella peyniri, özel pizza sosu",
+"p": 220,
+"t": [
+"pizza",
+"doyurucu",
+"et"
+]
+},
+{
+"r": "Pizza City",
+"s": "Pizzalar (orta boy)",
+"n": "Karışık Pizza",
+"d": "Sucuk, salam, sosis, mantar, siyah zeytin, mısır, kaşar peyniri",
+"p": 230,
+"t": [
+"pizza",
+"doyurucu",
+"et"
+]
+},
+{
+"r": "Pizza City",
+"s": "Pizzalar (orta boy)",
+"n": "Vejeteryan Pizza",
+"d": "Mantar, siyah zeytin, mısır, yeşil biber, kırmızı biber, kaşar peyniri",
+"p": 230,
+"t": [
+"pizza",
+"doyurucu",
+"vejetaryen"
+]
+},
+{
+"r": "Pizza City",
+"s": "Pizzalar (orta boy)",
+"n": "BBQ Tavuklu Pizza",
+"d": "Tavuk, BBQ sos, mısır, kaşar peyniri",
+"p": 230,
+"t": [
+"pizza",
+"doyurucu",
+"tavuk",
+"soslu"
+]
+},
+{
+"r": "Pizza City",
+"s": "Pizzalar (orta boy)",
+"n": "Acılı Meksika Pizza",
+"d": "Acılı Meksika sosu, sucuk, sosis, mısır, jalapeno, kaşar peyniri",
+"p": 230,
+"t": [
+"pizza",
+"doyurucu",
+"et",
+"aci"
+]
+},
+{
+"r": "Pizza City",
+"s": "Pizzalar (orta boy)",
+"n": "Ton Balıklı Pizza",
+"d": "Ton balığı, mısır, siyah zeytin, kaşar peyniri",
+"p": 250,
+"t": [
+"pizza",
+"doyurucu",
+"deniz"
+]
+},
+{
+"r": "Pizza City",
+"s": "Pizzalar (orta boy)",
+"n": "Kavurmalı Pizza",
+"d": "Kavurma, soğan, yeşil biber, kaşar peyniri, özel pizza sosu",
+"p": 300,
+"t": [
+"pizza",
+"doyurucu",
+"et"
+]
+},
+{
+"r": "Pizza City",
+"s": "Quattro Pastane",
+"n": "Ankara Simidi",
+"p": 25,
+"t": [
+"atistirmalik",
+"vejetaryen"
+]
+},
+{
+"r": "Pizza City",
+"s": "Quattro Pastane",
+"n": "Tereyağlı Simit",
+"p": 40,
+"t": [
+"atistirmalik",
+"vejetaryen"
+]
+},
+{
+"r": "Pizza City",
+"s": "Quattro Pastane",
+"n": "Kaşarlı Poğaça",
+"p": 40,
+"t": [
+"atistirmalik",
+"vejetaryen"
+]
+},
+{
+"r": "Pizza City",
+"s": "Quattro Pastane",
+"n": "Peynirli Poğaça",
+"p": 40,
+"t": [
+"atistirmalik",
+"vejetaryen"
+]
+},
+{
+"r": "Pizza City",
+"s": "Quattro Pastane",
+"n": "Zeytinli Poğaça",
+"p": 40,
+"t": [
+"atistirmalik",
+"vejetaryen"
+]
+},
+{
+"r": "Pizza City",
+"s": "Quattro Pastane",
+"n": "Patatesli Poğaça",
+"p": 40,
+"t": [
+"atistirmalik",
+"vejetaryen"
+]
+},
+{
+"r": "Pizza City",
+"s": "Quattro Pastane",
+"n": "Dereotlu Poğaça",
+"p": 40,
+"t": [
+"atistirmalik",
+"vejetaryen"
+]
+},
+{
+"r": "Pizza City",
+"s": "Quattro Pastane",
+"n": "Sosisli Poğaça",
+"p": 40,
+"t": [
+"atistirmalik",
+"et"
+]
+},
+{
+"r": "Pizza City",
+"s": "Quattro Pastane",
+"n": "Kıymalı Poğaça",
+"p": 50,
+"t": [
+"atistirmalik",
+"et"
+]
+},
+{
+"r": "Pizza City",
+"s": "Quattro Pastane",
+"n": "Çikolatalı Açma",
+"p": 40,
+"t": [
+"atistirmalik",
+"tatli"
+]
+},
+{
+"r": "Pizza City",
+"s": "Quattro Pastane",
+"n": "Peynirli Açma",
+"p": 40,
+"t": [
+"atistirmalik",
+"vejetaryen"
+]
+},
+{
+"r": "Pizza City",
+"s": "Quattro Pastane",
+"n": "Zeytinli Açma",
+"p": 40,
+"t": [
+"atistirmalik",
+"vejetaryen"
+]
+},
+{
+"r": "Pizza City",
+"s": "Quattro Pastane",
+"n": "Sigara Böreği (1 adet)",
+"p": 25,
+"t": [
+"atistirmalik",
+"vejetaryen"
+]
+},
+{
+"r": "Pizza City",
+"s": "Quattro Pastane",
+"n": "Kaşarlı Gözleme",
+"p": 120,
+"t": [
+"atistirmalik",
+"vejetaryen"
+]
+},
+{
+"r": "Pizza City",
+"s": "İçecekler",
+"n": "Çay",
+"p": 25,
+"t": [
+"icecek"
+]
+},
+{
+"r": "Pizza City",
+"s": "İçecekler",
+"n": "Çay (duble)",
+"p": 50,
+"t": [
+"icecek"
+]
+},
+{
+"r": "Pizza City",
+"s": "İçecekler",
+"n": "Nescafe Çeşitleri",
+"p": 50,
+"t": [
+"icecek"
+]
+},
+{
+"r": "Pizza City",
+"s": "İçecekler",
+"n": "Filtre Kahve",
+"p": 100,
+"t": [
+"icecek"
+]
+},
+{
+"r": "Pizza City",
+"s": "İçecekler",
+"n": "Americano",
+"p": 100,
+"t": [
+"icecek"
+]
+},
+{
+"r": "Pizza City",
+"s": "İçecekler",
+"n": "Latte",
+"p": 120,
+"t": [
+"icecek"
+]
+},
+{
+"r": "Pizza City",
+"s": "İçecekler",
+"n": "Mocha",
+"p": 120,
+"t": [
+"icecek"
+]
+},
+{
+"r": "Pizza City",
+"s": "İçecekler",
+"n": "Limonata",
+"p": 30,
+"t": [
+"icecek"
+]
+},
+{
+"r": "Pizza City",
+"s": "İçecekler",
+"n": "Ayran",
+"p": 40,
+"t": [
+"icecek"
+]
+},
+{
+"r": "Pizza City",
+"s": "İçecekler",
+"n": "Soda",
+"p": 30,
+"t": [
+"icecek"
+]
+},
+{
+"r": "Pizza City",
+"s": "İçecekler",
+"n": "Meyveli Soda",
+"p": 30,
+"t": [
+"icecek"
+]
+},
+{
+"r": "Pizza City",
+"s": "İçecekler",
+"n": "Coca Cola",
+"p": 70,
+"t": [
+"icecek"
+]
+},
+{
+"r": "Pizza City",
+"s": "İçecekler",
+"n": "Coca Cola Zero",
+"p": 70,
+"t": [
+"icecek"
+]
+},
+{
+"r": "Pizza City",
+"s": "İçecekler",
+"n": "Fanta",
+"p": 70,
+"t": [
+"icecek"
+]
+},
+{
+"r": "Pizza City",
+"s": "İçecekler",
+"n": "Sprite",
+"p": 70,
+"t": [
+"icecek"
+]
+},
+{
+"r": "Pizza City",
+"s": "İçecekler",
+"n": "Fuse Tea Çeşitleri",
+"p": 70,
+"t": [
+"icecek"
+]
+},
+{
+"r": "Pizza City",
+"s": "İçecekler",
+"n": "Su",
+"p": 20,
+"t": [
+"icecek"
 ]
 },
 {

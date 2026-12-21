@@ -59,6 +59,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Button
 import com.example.myapplication.trShort
 import com.example.myapplication.ui.theme.FavColor
+import com.example.myapplication.ui.theme.Gold
+import com.example.myapplication.Ratings
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import com.example.myapplication.fmt1
 import com.example.myapplication.hm
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -222,14 +226,29 @@ fun MenuScreen() {
             val service = day?.services?.get(SVC_KEYS[svc])
             val (open, close) = MenuRepo.hours(key, SVC_KEYS[svc])
             val nowMin = LocalTime.now().let { it.hour * 60 + it.minute }
+            LaunchedEffect(key, svc, service?.dishes?.size) {
+                service?.dishes?.let { list -> Ratings.fetch(list.map { it.name }) }
+            }
+            // Aşağı çekince yalnızca puanlar yenilenir (menü eskisi gibi kendi düzeninde ya da sağ üstteki düğmeyle)
+            var pulling by remember { mutableStateOf(false) }
+            PullToRefreshBox(
+                isRefreshing = pulling,
+                onRefresh = {
+                    pulling = true
+                    scope.launch {
+                        val names = service?.dishes?.map { it.name }.orEmpty()
+                        val ok = names.isEmpty() || Ratings.refresh(names)
+                        pulling = false
+                        if (!ok) Toast.makeText(ctx, "Puanlar yenilenemedi. İnternet bağlantını kontrol et.", Toast.LENGTH_SHORT).show()
+                    }
+                },
+                modifier = Modifier.fillMaxSize()
+            ) {
             LazyColumn(
                 Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                if (!Store.settings.ratingNoteRead) {
-                    item { RatingComingNote() }
-                }
                 if (SVC_KEYS[svc] == "vegan") {
                     item {
                         Row(
@@ -339,12 +358,14 @@ fun MenuScreen() {
                                 }
                             }
                         }
-                        items(service.dishes) { d -> DishCard(d, key) }
+                        items(service.dishes.size) { i -> DishCard(service.dishes[i], key, first = i == 0) }
                     }
                 }
                 item {
                     Text(
-                        "Puanın yanındaki (sayı) o günün oy sayısıdır; ~ işareti aynı yemeğin geçmiş ortalamasını gösterir. " +
+                        "Sağ üstteki puan yemekhane sitesinin puanıdır: (sayı) o günün oy sayısı, ~ aynı yemeğin geçmiş ortalaması. " +
+                            "Alttaki yıldızlar Mat Kampüs puanıdır: yemeğe dokunarak puan ver, yorum yaz ve başkalarının yorumlarını oku; aşağı çekerek puanları yenile. " +
+                            "Bugünün ve son 7 günün yemeklerini puanlayabilirsin.\n" +
                             "Kalbe dokunarak yemeği favorilere ekleyebilirsin; favorin menüye girdiğinde bildirim gelir.\n" +
                             "Kalorilere ekmek dahil değildir. Kaynak: beslenme.hacettepe.edu.tr",
                         style = MaterialTheme.typography.bodySmall,
@@ -352,6 +373,7 @@ fun MenuScreen() {
                         modifier = Modifier.padding(top = 8.dp)
                     )
                 }
+            }
             }
         }
     }
@@ -415,12 +437,17 @@ private fun InfoText(text: String) {
 }
 
 @Composable
-private fun DishCard(d: Dish, date: String) {
+private fun DishCard(d: Dish, date: String, first: Boolean = false) {
+    // null: kapalı; 0: açık; 1-5: o yıldız seçili açılır
+    var sheet by remember { mutableStateOf<Int?>(null) }
+    sheet?.let { pre -> DishReviewSheet(d, date, pre) { sheet = null } }
     Card(
+        onClick = { sheet = 0 },
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
     ) {
-        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+      Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 14.dp, bottom = 8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             IconBadge(dishIcon(d.category), size = 40.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
@@ -458,38 +485,9 @@ private fun DishCard(d: Dish, date: String) {
                 )
             }
         }
+        RatingRow(d.name, date, if (first) Modifier.tourTarget("dishRate") else Modifier) { sheet = it }
+      }
     }
 }
 
-/** "Yemek puanlama yakında" duyurusu; Okundu'ya basınca bir daha görünmez. */
-@Composable
-private fun RatingComingNote() {
-    Card(
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
-    ) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                AppIcon(Ic.STAR, size = 18.dp, tint = MaterialTheme.colorScheme.onPrimaryContainer)
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    "Yakında: yemek puanlama",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-            }
-            Text(
-                "Yemekleri uygulamanın içinden puanlayabileceksin. Puanların saklanacağı sunucu tarafı " +
-                    "hazır olunca bu özellik bir güncellemeyle gelecek.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onPrimaryContainer
-            )
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = { Store.updateSettings { it.copy(ratingNoteRead = true) } }) {
-                    Text("Okundu")
-                }
-            }
-        }
-    }
-}
+

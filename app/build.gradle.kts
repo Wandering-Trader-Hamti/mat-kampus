@@ -21,8 +21,8 @@ android {
         applicationId = "com.matkampus.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 34
-        versionName = "3.1.3"
+        versionCode = 40
+        versionName = "3.3.4"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

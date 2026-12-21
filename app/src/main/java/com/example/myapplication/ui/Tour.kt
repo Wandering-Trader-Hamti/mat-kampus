@@ -150,9 +150,16 @@ private val TOUR = listOf(
         mainPage = 2, mealPage = 1
     ),
     TourStep(
+        "dishRate", "Yemekleri puanla",
+        "Bir yemeğe dokun: yedin mi yemedin mi seç, yıldız ver ve istersen yorum yaz. Aynı yerde en beğenen ve en beğenmeyenlerin " +
+            "son yorumlarını, \"Tüm yorumlar\"a basınca da hepsini görürsün. Sağdaki Mat Kampüs puanı, uygulamayı kullananların ortalaması; " +
+            "ekranı aşağı çekince puanlar yenilenir.",
+        mainPage = 2, mealPage = 1
+    ),
+    TourStep(
         "cityActions", "City",
         "City'deki restoranların menü ve fiyatları: ara, etiketle filtrele (tavuk, soslu, vejetaryen…), fiyata göre sırala, kalple favorile. " +
-            "Yemeğin altındaki \"Sepete ekle\" ve \"Yedim\" bütçene işler; bayrakla yanlış bilgiyi bildirebilirsin.",
+            "Yemeğin altındaki \"Sepete ekle\" ve \"Yedim\" bütçene işler, sağdaki yıldızla yemeği puanlayıp yorum yazarsın; bayrakla yanlış bilgiyi bildirebilirsin.",
         mainPage = 2, mealPage = PAGE_CITY
     ),
     TourStep(

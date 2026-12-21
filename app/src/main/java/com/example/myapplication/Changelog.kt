@@ -34,6 +34,58 @@ fun parseNote(n: String): Pair<NoteKind, String> {
 
 val CHANGELOG = listOf(
     Release(
+        40, "3.3.4", "21 Aralık 2026", listOf(
+            "[güncelleme] \"Bugün\" widget'ı: menü sığmayınca yemekler yan yana yazılmıyor, yazı boyutu küçülüyor",
+            "[yeni] Geri bildirimde \"Cihaz ve sürüm bilgisini ekle\" düğmesi: basarsan bilgi mesajına eklenir, basmazsan cihaz bilgisi gönderilmez"
+        )
+    ),
+    Release(
+        39, "3.3.3", "21 Aralık 2026", listOf(
+            "[yeni] Ayarlar → Değerlendirmelerim: verdiğin bütün puanları ve yazdığın yorumları gör, dokunarak düzenle ya da sil",
+            "[yeni] Hata bildirimi ve geri bildirim artık uygulamanın içinden doğrudan gönderiliyor; mail uygulaması gerekmiyor (internet yoksa sonra gönderilir)",
+            "[güncelleme] City yemeklerinin altında da yemekhanedeki gibi yıldızlar ve Mat Kampüs puanı görünüyor",
+            "[güncelleme] Puanını gönderince ya da silince puan sayfası kapanıp yemek listesine dönülüyor",
+            "[güncelleme] Aşağı çekip yenileme artık yalnızca puanları yeniliyor; menü eskisi gibi kendi düzeninde güncelleniyor",
+            "[düzeltme] \"Bugün\" widget'ında menü sığmayınca yarım kalıyordu; artık widget'ın boyutuna göre sıkıştırılıyor"
+        )
+    ),
+    Release(
+        38, "3.3.2", "21 Aralık 2026", listOf(
+            "[yeni] City yemeklerini de puanlayıp yorum yazabilirsin: her yemeğin sağ altındaki yıldıza dokun (her yemeğe bir puan, istediğin zaman değiştirirsin)",
+            "[yeni] Yemekhane ve City'de ekranı aşağı çekince puanlar yenileniyor (yemekhanede bugünün menüsü de)",
+            "[düzeltme] Puan ve yorum sayfasında aşağı kaydırınca sayfanın yukarı zıplayıp takılması düzeltildi; sayfa artık tam ekran açılıyor"
+        )
+    ),
+    Release(
+        37, "3.3.1", "21 Aralık 2026", listOf(
+            "[yeni] Yemeğe dokununca puan sayfası açılıyor: \"Yemeği yedin mi?\" sorusunu kaydırmalı Yedim / Yemedim seçiciyle cevapla",
+            "[yeni] Yorum yazabilirsin (en fazla 300 karakter); yorumlar isimsiz görünür",
+            "[yeni] Yemedim dersen yıldız vermezsin ama neden almadığını yazabilirsin; ortalamaya yalnızca yiyenlerin puanı girer",
+            "[yeni] Öne çıkan yorumlar: en yüksek ve en düşük puan verenlerin en yeni yorumları; \"Tüm yorumlar\" ile hepsi, en yeniden eskiye",
+            "[yeni] Puan dağılımı: kaç kişinin kaç yıldız verdiği bar olarak görünüyor",
+            "[yeni] Uygunsuz yorumu bayrakla bildirebilirsin; birkaç kişi bildirince yorum gizlenir",
+            "[güncelleme] Kart altındaki yıldızlar artık puan sayfasını açıyor; yorum sayısı da görünüyor"
+        )
+    ),
+    Release(
+        36, "3.3.0", "21 Aralık 2026", listOf(
+            "[yeni] Yemek puanlama: yemekhanedeki her yemeği altındaki yıldızlarla 1-5 arası puanla",
+            "[yeni] Mat Kampüs puanı: her yemeğin altında uygulamayı kullananların ortalaması ve oy sayısı görünür",
+            "[yeni] Bugünün ve son 7 günün yemeklerini puanlayabilirsin; aynı yıldıza tekrar basınca puanın geri alınır",
+            "[güncelleme] Puanlar hesapsız ve isimsiz; internet yokken verdiğin puan telefonda bekler, bağlantı gelince gönderilir",
+            "[güncelleme] Tanıtıma puanlama adımı eklendi; \"Yakında: yemek puanlama\" notu kaldırıldı"
+        )
+    ),
+    Release(
+        35, "3.2.0", "19 Aralık 2026", listOf(
+            "[güncelleme] Pizza City: orta boy pizzalar (8 çeşit) ve fiyatları eklendi",
+            "[güncelleme] Quatro Cafe tostlarının tamamı eklendi: bazlama tostlar, Ayvalık tostu ve kumru",
+            "[yeni] Quattro Pastane: simit, poğaça, açma, sigara böreği ve gözleme",
+            "[güncelleme] Pizza City içecek menüsü eklendi (çay, kahveler, soğuk içecekler)",
+            "[yeni] Yeni etiket: Pizza"
+        )
+    ),
+    Release(
         34, "3.1.3", "17 Aralık 2026", listOf(
             "[yeni] Yama notlarında her değişikliğin yanında etiketi var: Yenilik, Hata düzeltme ya da Güncelleme"
         )

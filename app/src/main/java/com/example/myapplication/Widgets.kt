@@ -39,8 +39,32 @@ object Widgets {
 
     private fun nowMin(): Int = LocalTime.now().let { it.hour * 60 + it.minute }
 
+    /** Her widget kendi boyutuna göre çizilir (menü sığmazsa sıkıştırılır) */
     fun renderToday(ctx: Context, mgr: AppWidgetManager, ids: IntArray) {
         init(ctx)
+        ids.forEach { renderTodayOne(ctx, mgr, it) }
+    }
+
+    /** Menüye kalan yükseklik (dp): widget yüksekliğinden üstteki sabit kısımlar (tarih, hava, ders, başlıklar) çıkar */
+    private fun mealHeightDp(mgr: AppWidgetManager, id: Int): Float {
+        val o = mgr.getAppWidgetOptions(id)
+        // Dikey ekranda kullanılabilir yükseklik MAX_HEIGHT'tır
+        val h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
+            .takeIf { it > 0 } ?: o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 180)
+        val fixed = 152 * fontScale()    // dp: kenar boşlukları + üst satır + çizgi + ders + yemek başlığı
+        return (h - fixed).coerceAtLeast(20f)
+    }
+
+    private fun fontScale() = 1f.coerceAtLeast(android.content.res.Resources.getSystem().configuration.fontScale)
+
+    /** n satırın sığacağı yazı boyutu (sp): normalde 14, sığmazsa küçülür (en az 10) */
+    private fun mealTextSp(heightDp: Float, n: Int): Float {
+        // 1 sp yazı ≈ 1.43 dp satır (14 sp → 20 dp, satır arası dahil)
+        val fit = heightDp / (n.coerceAtLeast(1) * 1.43f * fontScale())
+        return fit.coerceIn(10f, 14f)
+    }
+
+    private fun renderTodayOne(ctx: Context, mgr: AppWidgetManager, id: Int) {
         val today = LocalDate.now()
         val key = today.toString()
         val now = nowMin()
@@ -88,32 +112,38 @@ object Widgets {
         val (open, close) = MenuRepo.hours(key, svc)
         val service = MenuRepo.days[key]?.services?.get(svc)
         v.setTextViewText(R.id.w_meal_label, (if (svc == "aksam") "AKŞAM YEMEĞİ" else "ÖĞLE YEMEĞİ") + " · ${hm(open)}–${hm(close)}")
+        val mealH = mealHeightDp(mgr, id)
         v.setTextViewText(
             R.id.w_meal,
             when {
                 service == null -> "Menü indirilmedi"
                 service.dishes.isEmpty() -> "Bugün menü yok"
                 else -> {
+                    val all = service.dishes.map { it to "" }.toMutableList()
+                    if (svc == "ogle") {
+                        MenuRepo.days[key]?.services?.get("vegan")?.dishes?.firstOrNull { it.isMain }
+                            ?.let { all.add(it.copy(category = "") to "Vegan: ") }
+                    }
+                    // Sığmıyorsa yazı küçülür; en küçük boyutta da sığmıyorsa vegan satırı çıkar
+                    val list = if (all.last().second.isNotEmpty() && mealH / (all.size * 1.43f * fontScale()) < 10f) all.dropLast(1) else all
+                    val sp = mealTextSp(mealH, list.size)
+                    v.setTextViewTextSize(R.id.w_meal, android.util.TypedValue.COMPLEX_UNIT_SP, sp)
+                    v.setInt(R.id.w_meal, "setMaxLines", list.size)
                     val sb = android.text.SpannableStringBuilder()
-                    fun line(d: Dish, prefix: String = "") {
+                    list.forEach { (d, prefix) ->
                         if (sb.isNotEmpty()) sb.append("\n")
                         val start = sb.length
                         sb.append(prefix + (if (Store.isFavorite(d.name)) "♥ " else "") + d.name)
                         if (d.isMain) {
                             sb.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), start, sb.length, 0)
                         }
-                        MenuRepo.displayRating(d, key)?.let { r -> sb.append("  ★" + fmt1(r.first)) }
-                    }
-                    service.dishes.forEach { line(it) }
-                    if (svc == "ogle") {
-                        MenuRepo.days[key]?.services?.get("vegan")?.dishes?.firstOrNull { it.isMain }
-                            ?.let { line(it.copy(category = ""), "Vegan: ") }
+                        MenuRepo.displayRating(d, key)?.let { r -> sb.append(" ★" + fmt1(r.first)) }
                     }
                     sb
                 }
             }
         )
-        mgr.updateAppWidget(ids, v)
+        mgr.updateAppWidget(id, v)
     }
 
     private fun slotText(s: Slot): String {
@@ -272,6 +302,16 @@ object Widgets {
 class TodayWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         Widgets.renderToday(context, appWidgetManager, appWidgetIds)
+    }
+
+    // Widget yeniden boyutlandırılınca menü yeni boyuta göre sığdırılır
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: android.os.Bundle
+    ) {
+        Widgets.renderToday(context, appWidgetManager, intArrayOf(appWidgetId))
     }
 }
 

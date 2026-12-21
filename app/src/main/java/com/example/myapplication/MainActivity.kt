@@ -1,3 +1,4 @@
+
 package com.example.myapplication
 
 import android.Manifest
@@ -26,6 +27,7 @@ class MainActivity : ComponentActivity() {
         Journal.init(this)
         NewsRepo.init(this)
         Budget.init(this)
+        Ratings.init(this)
         Notifier.ensureChannels(this)
         if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED

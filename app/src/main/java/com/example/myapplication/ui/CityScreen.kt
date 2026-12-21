@@ -48,6 +48,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.material3.AlertDialog
 import androidx.compose.foundation.lazy.rememberLazyListState
 import com.example.myapplication.CityRepo
+import com.example.myapplication.Ratings
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import com.example.myapplication.ui.theme.FavColor
 import java.text.Collator
 import java.util.Locale
@@ -127,6 +131,30 @@ fun CityScreen(place: String) {
     }
     val firstFood = (rows.firstOrNull { it is CityRow.Food } as? CityRow.Food)?.item
 
+    // Bu yemek alanındaki bütün yemeklerin Mat Kampüs puanları
+    val allNames = remember(place, CityRepo.items) {
+        CityRepo.items.filter { it.rest in restNames }.map { Ratings.cityKey(it.rest, it.name) }
+    }
+    LaunchedEffect(allNames) { Ratings.fetch(allNames) }
+    var reviewing by remember { mutableStateOf<Pair<CityItem, Int>?>(null) }
+    reviewing?.let { (ci, pre) ->
+        ReviewScreen(ci.name, ci.rest, Ratings.cityKey(ci.rest, ci.name), Ratings.CITY_DATE, pre) { reviewing = null }
+    }
+    val scope = rememberCoroutineScope()
+    var pulling by remember { mutableStateOf(false) }
+
+    PullToRefreshBox(
+        isRefreshing = pulling,
+        onRefresh = {
+            pulling = true
+            scope.launch {
+                val ok = Ratings.refresh(allNames)
+                pulling = false
+                if (!ok) Toast.makeText(ctx, "Puanlar yenilenemedi. İnternet bağlantını kontrol et.", Toast.LENGTH_SHORT).show()
+            }
+        },
+        modifier = Modifier.fillMaxSize()
+    ) {
     LazyColumn(
         Modifier.fillMaxSize(),
         state = listState,
@@ -256,6 +284,7 @@ fun CityScreen(place: String) {
                     showCash = showCash,
                     tourFirst = row.item === firstFood,
                     onFav = { CityRepo.toggleFav(ctx, row.item) },
+                    onRate = { pre -> reviewing = row.item to pre },
                     onBuy = { eat, cash ->
                         if (row.item.menu != null) buying = Triple(row.item, eat, cash)
                         else buyItem(ctx, row.item, eat, cash, menu = false)
@@ -278,6 +307,7 @@ fun CityScreen(place: String) {
                 )
             }
         }
+    }
     }
 
     report?.let { FoodFeedbackDialog(it, null) { report = null } }
@@ -358,6 +388,7 @@ private fun FoodCard(
     tourFirst: Boolean,
     onFav: () -> Unit,
     onBuy: (eat: Boolean, cash: Boolean) -> Unit,
+    onRate: (preStars: Int) -> Unit,
     onReport: () -> Unit
 ) {
     // Nakit fiyatı olan yemeğe dokununca o yemeğin nakit fiyatı açılır / kapanır
@@ -430,5 +461,10 @@ private fun FoodCard(
                 Text("Yedim")
             }
         }
+        // Mat Kampüs puanı: yemekhanedeki gibi yıldızlar ve ortalama
+        RatingRow(
+            Ratings.cityKey(item.rest, item.name), Ratings.CITY_DATE,
+            Modifier.padding(start = 14.dp, end = 14.dp, bottom = 10.dp)
+        ) { onRate(it) }
     }
 }

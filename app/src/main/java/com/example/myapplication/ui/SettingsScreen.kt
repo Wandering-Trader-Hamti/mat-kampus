@@ -2,6 +2,8 @@
 
 package com.example.myapplication.ui
 
+import com.example.myapplication.Ratings
+
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -79,6 +81,7 @@ fun SettingsScreen(onBack: () -> Unit, onReplayTour: () -> Unit) {
     var showPicker by remember { mutableStateOf(false) }
     var showNotes by remember { mutableStateOf(false) }
     var showFeedback by remember { mutableStateOf(false) }
+    var showMyReviews by remember { mutableStateOf(false) }
     val sysDark = isSystemInDarkTheme()
 
     fun update(f: (Settings) -> Settings) {
@@ -262,6 +265,48 @@ fun SettingsScreen(onBack: () -> Unit, onReplayTour: () -> Unit) {
             }
         }
 
+        SectionCard(
+            "Değerlendirmelerim", Ic.STAR,
+            if (Ratings.mine.isNotEmpty()) "Tümü (${Ratings.mine.size})" else null,
+            if (Ratings.mine.isNotEmpty()) ({ showMyReviews = true }) else null
+        ) {
+            val last = Ratings.myAll().take(3)
+            if (last.isEmpty()) {
+                Text(
+                    "Henüz bir yemeği puanlamadın. Yemekhanede ya da City'de bir yemeğe dokunarak puan verip yorum yazabilirsin.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            last.forEach { (k, r) ->
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable { showMyReviews = true }
+                        .padding(vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            r.title.ifEmpty { r.dish.ifEmpty { k.substringAfter('|').replaceFirstChar { it.titlecase() } } },
+                            style = MaterialTheme.typography.bodyLarge,
+                            maxLines = 1
+                        )
+                        if (r.comment.isNotEmpty()) {
+                            Text(
+                                r.comment, style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                    Spacer(Modifier.size(8.dp))
+                    if (r.ate && r.stars > 0) StarRow(r.stars, size = 13.dp)
+                    else Text("Yemedim", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+
         SectionCard("Hava durumu", Ic.CLOUD) {
             SwitchRow(
                 "Hava uyarısı",
@@ -379,7 +424,7 @@ fun SettingsScreen(onBack: () -> Unit, onReplayTour: () -> Unit) {
 
         SectionCard("Geri bildirim", Ic.MAIL) {
             Text(
-                "Bir hata mı buldun, önerin mi var? Konuyu seç; mail uygulaman hazır bir mesajla açılır, sen sadece mesajını yaz.",
+                "Bir hata mı buldun, önerin mi var? Konuyu seç ve mesajını yaz; doğrudan geliştiriciye gider, mail uygulaması gerekmez.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -475,6 +520,7 @@ fun SettingsScreen(onBack: () -> Unit, onReplayTour: () -> Unit) {
 
     if (showNotes) PatchNotesScreen { showNotes = false }
     if (showFeedback) GeneralFeedbackDialog { showFeedback = false }
+    if (showMyReviews) MyReviewsScreen { showMyReviews = false }
 
     if (showPicker) {
         ColorPickerDialog(
