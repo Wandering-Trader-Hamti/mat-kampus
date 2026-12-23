@@ -185,7 +185,9 @@ def surum_dongusu():
             if etag:
                 istek.add_header("If-None-Match", etag)
             with urllib.request.urlopen(istek, timeout=20) as r:
-                _surum = surum_coz(json.loads(r.read(2_000_000).decode("utf-8")))
+                yeni = surum_coz(json.loads(r.read(2_000_000).decode("utf-8")))
+                if yeni:  # etiket adı vX.Y.Z değilse ya da APK yoksa son doğru sürüm kalsın
+                    _surum = yeni
                 etag = r.headers.get("ETag")
         except Exception:
             pass  # 304 (değişmedi) ya da GitHub'a ulaşılamadı: eldeki bilgi kalır
