@@ -45,24 +45,20 @@ object Widgets {
         ids.forEach { renderTodayOne(ctx, mgr, it) }
     }
 
-    /** Menüye kalan yükseklik (dp): widget yüksekliğinden üstteki sabit kısımlar (tarih, hava, ders, başlıklar) çıkar */
+    /**
+     * Menüye kalan yaklaşık yükseklik (dp): yalnızca vegan satırı sığar mı diye bakmak için.
+     * Yazı boyutunu widget'ın kendisi ayarlar (widget_today.xml, autoSizeText): kalan yere sığan en büyük boyut.
+     */
     private fun mealHeightDp(mgr: AppWidgetManager, id: Int): Float {
         val o = mgr.getAppWidgetOptions(id)
         // Dikey ekranda kullanılabilir yükseklik MAX_HEIGHT'tır
         val h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
             .takeIf { it > 0 } ?: o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 180)
-        val fixed = 152 * fontScale()    // dp: kenar boşlukları + üst satır + çizgi + ders + yemek başlığı
+        val fixed = 45 + 78 * fontScale() // dp: kenar boşlukları ve çizgi + yazılar (tarih, ders, başlıklar)
         return (h - fixed).coerceAtLeast(20f)
     }
 
-    private fun fontScale() = 1f.coerceAtLeast(android.content.res.Resources.getSystem().configuration.fontScale)
-
-    /** n satırın sığacağı yazı boyutu (sp): normalde 14, sığmazsa küçülür (en az 10) */
-    private fun mealTextSp(heightDp: Float, n: Int): Float {
-        // 1 sp yazı ≈ 1.43 dp satır (14 sp → 20 dp, satır arası dahil)
-        val fit = heightDp / (n.coerceAtLeast(1) * 1.43f * fontScale())
-        return fit.coerceIn(10f, 14f)
-    }
+    private fun fontScale() = android.content.res.Resources.getSystem().configuration.fontScale
 
     private fun renderTodayOne(ctx: Context, mgr: AppWidgetManager, id: Int) {
         val today = LocalDate.now()
@@ -124,11 +120,8 @@ object Widgets {
                         MenuRepo.days[key]?.services?.get("vegan")?.dishes?.firstOrNull { it.isMain }
                             ?.let { all.add(it.copy(category = "") to "Vegan: ") }
                     }
-                    // Sığmıyorsa yazı küçülür; en küçük boyutta da sığmıyorsa vegan satırı çıkar
-                    val list = if (all.last().second.isNotEmpty() && mealH / (all.size * 1.43f * fontScale()) < 10f) all.dropLast(1) else all
-                    val sp = mealTextSp(mealH, list.size)
-                    v.setTextViewTextSize(R.id.w_meal, android.util.TypedValue.COMPLEX_UNIT_SP, sp)
-                    v.setInt(R.id.w_meal, "setMaxLines", list.size)
+                    // Yazı çok küçülecekse vegan satırı çıkar (1 sp yazı ≈ 1.25 dp satır)
+                    val list = if (all.last().second.isNotEmpty() && mealH / (all.size * 1.25f * fontScale()) < 11f) all.dropLast(1) else all
                     val sb = android.text.SpannableStringBuilder()
                     list.forEach { (d, prefix) ->
                         if (sb.isNotEmpty()) sb.append("\n")
@@ -137,7 +130,11 @@ object Widgets {
                         if (d.isMain) {
                             sb.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), start, sb.length, 0)
                         }
-                        MenuRepo.displayRating(d, key)?.let { r -> sb.append(" ★" + fmt1(r.first)) }
+                        MenuRepo.displayRating(d, key)?.let { r ->
+                            val s0 = sb.length
+                            sb.append(" ★" + fmt1(r.first))
+                            sb.setSpan(android.text.style.ForegroundColorSpan(0xFFF2B01E.toInt()), s0, sb.length, 0)
+                        }
                     }
                     sb
                 }

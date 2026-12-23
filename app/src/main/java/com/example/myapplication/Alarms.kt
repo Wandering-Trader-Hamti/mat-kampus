@@ -21,6 +21,10 @@ object Notifier {
     const val CH_CLASS = "class"
     const val CH_WEATHER = "weather"
     const val CH_NEWS = "news"
+    const val CH_APP = "app"
+
+    /** Bildirime dokununca MainActivity güncelleme penceresini açsın */
+    const val EXTRA_UPDATE = "openUpdate"
 
     fun ensureChannels(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
@@ -39,17 +43,21 @@ object Notifier {
         nm.createNotificationChannel(
             NotificationChannel(CH_NEWS, "Bölüm duyuruları", NotificationManager.IMPORTANCE_DEFAULT)
         )
+        nm.createNotificationChannel(
+            NotificationChannel(CH_APP, "Mat Kampüs haberleri ve güncellemeler", NotificationManager.IMPORTANCE_HIGH)
+        )
     }
 
-    fun show(ctx: Context, channel: String, id: Int, title: String, text: String) {
+    fun show(ctx: Context, channel: String, id: Int, title: String, text: String, openUpdate: Boolean = false) {
         if (Build.VERSION.SDK_INT >= 33 &&
             ctx.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) return
         ensureChannels(ctx)
         val open = Intent(ctx, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        if (openUpdate) open.putExtra(EXTRA_UPDATE, true)
         val pi = PendingIntent.getActivity(
-            ctx, 0, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            ctx, if (openUpdate) 1 else 0, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         val n = Notification.Builder(ctx, channel)
             .setSmallIcon(R.drawable.ic_notif)
@@ -328,6 +336,8 @@ class AlarmReceiver : BroadcastReceiver() {
             } catch (_: Exception) {
             } finally {
                 try { Scheduler.rescheduleAll(app) } catch (_: Exception) { }
+                // Mat Kampüs haberlerinin kontrol zinciri koptuysa yeniden kur
+                try { AppNews.schedule(app) } catch (_: Exception) { }
                 pending.finish()
             }
         }.start()
@@ -336,8 +346,11 @@ class AlarmReceiver : BroadcastReceiver() {
 
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
+        val replaced = intent.action == Intent.ACTION_MY_PACKAGE_REPLACED
+        if (intent.action == Intent.ACTION_BOOT_COMPLETED || replaced) {
             Scheduler.rescheduleAll(context)
+            AppNews.schedule(context)
+            if (replaced) Updater.onReplaced(context)
         }
     }
 }

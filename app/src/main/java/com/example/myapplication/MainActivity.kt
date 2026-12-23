@@ -28,6 +28,8 @@ class MainActivity : ComponentActivity() {
         NewsRepo.init(this)
         Budget.init(this)
         Ratings.init(this)
+        AppNews.init(this)
+        if (savedInstanceState == null && intent.getBooleanExtra(Notifier.EXTRA_UPDATE, false)) AppNews.showUpdate = true
         Notifier.ensureChannels(this)
         if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
@@ -35,6 +37,7 @@ class MainActivity : ComponentActivity() {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         }
         Scheduler.rescheduleAll(this)
+        AppNews.schedule(this)
         enableEdgeToEdge()
         setContent {
             val sysDark = isSystemInDarkTheme()
@@ -58,6 +61,10 @@ class MainActivity : ComponentActivity() {
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
                         KampusApp()
+                        val update = AppNews.update
+                        if (AppNews.showUpdate && update != null) {
+                            com.example.myapplication.ui.UpdateDialog(update) { AppNews.showUpdate = false }
+                        }
                         val current = CHANGELOG.first().code
                         val st = Store.settings
                         if (!st.tourDone) {

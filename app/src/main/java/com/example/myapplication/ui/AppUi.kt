@@ -37,6 +37,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.myapplication.AppNews
 import com.example.myapplication.MenuRepo
 import com.example.myapplication.NewsRepo
 import com.example.myapplication.Store
@@ -74,6 +75,7 @@ fun KampusApp() {
         val app = ctx.applicationContext
         withContext(Dispatchers.IO) {
             val st = Store.settings
+            try { AppNews.sync(app, minAge = 5 * 60_000L) } catch (_: Exception) { }
             if (refreshDue(st.refreshWeather, WeatherRepo.fetchedAt)) {
                 try { WeatherRepo.refresh(app) } catch (_: Exception) { }
             }

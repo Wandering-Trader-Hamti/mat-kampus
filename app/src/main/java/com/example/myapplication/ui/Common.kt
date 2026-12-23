@@ -162,19 +162,19 @@ fun FieldLabel(text: String) {
     )
 }
 
+/** Yemekhane sitesinin puanı; puan kaç olursa olsun sarı. small: Mat Kampüs puanının yanında geri planda kalsın */
 @Composable
-fun RatingText(d: Dish, date: String) {
+fun RatingText(d: Dish, date: String, small: Boolean = false) {
     val r = MenuRepo.displayRating(d, date) ?: return
     val (value, votes, hist) = r
-    val color = if (value >= 4.0) Gold else MaterialTheme.colorScheme.onSurfaceVariant
     Row(verticalAlignment = Alignment.CenterVertically) {
-        AppIcon(Ic.STAR, size = 14.dp, tint = color)
+        AppIcon(Ic.STAR, size = if (small) 12.dp else 14.dp, tint = Gold)
         Spacer(Modifier.width(3.dp))
         Text(
             fmt1(value) + if (hist) " ~" else " ($votes)",
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
-            color = color
+            style = if (small) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge,
+            fontWeight = if (small) FontWeight.Medium else FontWeight.Bold,
+            color = Gold
         )
     }
 }

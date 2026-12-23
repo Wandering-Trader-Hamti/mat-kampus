@@ -55,6 +55,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -148,6 +150,18 @@ fun StarRow(stars: Int, size: Dp = 16.dp, touch: Dp = size, onPick: ((Int) -> Un
             ) {
                 AppIcon(Ic.STAR, size = size, tint = if (s <= stars) Gold else muted)
             }
+        }
+    }
+}
+
+/** Ortalama puan çubuğu: 3,6 gibi ara değerlerde yıldız kısmen dolar */
+@Composable
+fun StarBar(avg: Double, size: Dp = 20.dp) {
+    val fraction = (avg / 5.0).toFloat().coerceIn(0f, 1f)
+    Box {
+        StarRow(0, size = size)
+        Box(Modifier.drawWithContent { clipRect(right = this.size.width * fraction) { this@drawWithContent.drawContent() } }) {
+            StarRow(5, size = size)
         }
     }
 }
@@ -254,7 +268,7 @@ fun ReviewScreen(title: String, subtitle: String?, dishName: String, date: Strin
                             Text(fmt1(a.avg), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                             Spacer(Modifier.width(10.dp))
                             Column {
-                                StarRow(Math.round(a.avg).toInt(), size = 16.dp)
+                                StarBar(a.avg, size = 26.dp)
                                 Text(
                                     "${a.n} oy · ${a.c} yorum · Mat Kampüs",
                                     style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant
@@ -490,8 +504,8 @@ private fun ReviewCard(r: Ratings.ReviewItem, onReport: () -> Unit) {
 }
 
 /**
- * Yemek kartlarının altındaki satır: kendi yıldızların (dokununca puan sayfası o yıldızla açılır)
- * ve Mat Kampüs ortalaması. Yemekhane ve City'de aynı.
+ * Yemek kartlarının altındaki satır: solda kendi yıldızların (dokununca puan sayfası o yıldızla açılır),
+ * sağda Mat Kampüs ortalaması yıldız çubuğuyla. Yemekhane ve City'de aynı.
  */
 @Composable
 fun RatingRow(dishName: String, date: String, modifier: Modifier = Modifier, onOpen: (Int) -> Unit) {
@@ -503,29 +517,42 @@ fun RatingRow(dishName: String, date: String, modifier: Modifier = Modifier, onO
         modifier
             .fillMaxWidth()
             .padding(top = 6.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.Top
     ) {
-        when {
-            can && mine?.ate == false -> Pill("Yemedim · görüş yazdın", MaterialTheme.colorScheme.surfaceContainerHighest, muted)
-            can -> StarRow(mine?.stars ?: 0, size = 22.dp, touch = 32.dp) { onOpen(it) }
-            else -> Text(
-                if (date > LocalDate.now().toString()) "Yemek günü puanlayabilirsin" else "Puanlama süresi geçti",
-                style = MaterialTheme.typography.bodySmall,
-                color = muted
-            )
+        Column(Modifier.weight(1f)) {
+            Text("Senin değerlendirmen", style = MaterialTheme.typography.labelMedium, color = muted)
+            Box(Modifier.height(32.dp), contentAlignment = Alignment.CenterStart) {
+                when {
+                    mine?.ate == false -> Pill("Yemedim", MaterialTheme.colorScheme.surfaceContainerHighest, muted)
+                    can -> StarRow(mine?.stars ?: 0, size = 22.dp, touch = 28.dp) { onOpen(it) }
+                    mine != null -> StarRow(mine.stars, size = 22.dp, touch = 28.dp)
+                    else -> Text(
+                        if (date > LocalDate.now().toString()) "Yemek günü verebilirsin" else "Süresi geçti",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = muted
+                    )
+                }
+            }
         }
-        Spacer(Modifier.weight(1f))
+        Spacer(Modifier.width(8.dp))
         val has = a != null && a.n > 0
         Column(horizontalAlignment = Alignment.End) {
+            Text("Mat Kampüs", style = MaterialTheme.typography.labelMedium, color = muted)
+            Row(Modifier.height(32.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (has) {
+                    Text(
+                        fmt1(a!!.avg),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = Gold
+                    )
+                    Spacer(Modifier.width(4.dp))
+                }
+                StarBar(if (has) a!!.avg else 0.0, size = 22.dp)
+            }
             Text(
-                "Mat Kampüs" + if (a != null && a.c > 0) " · ${a.c} yorum" else "",
-                style = MaterialTheme.typography.labelSmall, color = muted
-            )
-            Text(
-                if (has) "${fmt1(a!!.avg)} · ${a.n} oy" else "Henüz puan yok",
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = if (has) FontWeight.SemiBold else FontWeight.Normal,
-                color = if (has && a!!.avg >= 4.0) Gold else muted
+                (if (has) "${a!!.n} oy" else "Henüz puan yok") + if (a != null && a.c > 0) " · ${a.c} yorum" else "",
+                style = MaterialTheme.typography.labelMedium, color = muted
             )
         }
     }

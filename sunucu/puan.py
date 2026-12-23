@@ -15,10 +15,13 @@ Uç noktalar (hepsi /mk/v1 altında, JSON):
   POST /mk/v1/reviews {"dish", "device", "offset", "limit"}       -> öne çıkanlar + sayfalı yorum listesi
   POST /mk/v1/report  {"device", "id"}                           -> yorumu bildir (3 farklı cihaz bildirince gizlenir)
   POST /mk/v1/feedback {"device", "subject", "body", "info"}     -> uygulamadan geri bildirim / hata bildirimi
+  GET  /mk/v1/sync     -> {"announcements": [{"id", "title", "body", "kind", "version", "ts"}], "app": son sürüm ya da null}
+                      Duyuruları A33 paneli yazar (announcements tablosu); son sürüm GitHub Releases'tan okunur
 
 Ayarlar ortam değişkenleriyle:
   PUAN_HOST (varsayılan 0.0.0.0), PUAN_PORT (varsayılan 8787),
   PUAN_DB   (varsayılan bu dosyanın yanındaki puanlar.db)
+  PUAN_SURUM_URL (varsayılan GitHub'daki son sürüm; yalnızca deneme için değiştirilir)
 
 Komut satırı:
   python puan.py              sunucuyu başlatır
@@ -36,6 +39,7 @@ import sqlite3
 import sys
 import threading
 import time
+import urllib.request
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -50,7 +54,13 @@ RATE_DAYS_BACK = 7      # en fazla kaç gün öncesinin yemeği puanlanabilir
 MAX_COMMENT = 300
 HIDE_AFTER = 3          # bu kadar farklı cihaz bildirirse yorum gizlenir
 CITY_DATE = "city"      # City yemeklerinin (ad "city:" ile başlar) tarihi yok
-LIMITS = {"rate": 40, "query": 90, "reviews": 90, "report": 20, "feedback": 6}  # dakikada, IP başına (yalnızca bellekte)
+LIMITS = {"rate": 40, "query": 90, "reviews": 90, "report": 20, "feedback": 6,
+          "sync": 600}  # dakikada, IP başına (yalnızca bellekte)
+
+REPO = "Wandering-Trader-Hamti/mat-kampus"
+SURUM_URL = os.environ.get("PUAN_SURUM_URL", f"https://api.github.com/repos/{REPO}/releases/latest")
+SURUM_ARALIK = 5 * 60   # GitHub'a kaç saniyede bir bakılır
+DUYURU_GUN = 14         # bundan eski duyurular artık gönderilmez
 
 TR = timezone(timedelta(hours=3))  # Türkiye sürekli UTC+3
 DEVICE_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
@@ -104,6 +114,17 @@ def init_db():
                 ts      INTEGER NOT NULL,
                 seen    INTEGER NOT NULL DEFAULT 0)"""
         )
+        # AUTOINCREMENT: silinen duyurunun numarası yeniden kullanılmaz, telefonlar son numarayı hatırlar
+        con.execute(
+            """CREATE TABLE IF NOT EXISTS announcements(
+                id      INTEGER PRIMARY KEY AUTOINCREMENT,
+                title   TEXT NOT NULL,
+                body    TEXT NOT NULL DEFAULT '',
+                kind    TEXT NOT NULL DEFAULT 'duyuru',
+                version TEXT NOT NULL DEFAULT '',
+                ts      INTEGER NOT NULL,
+                deleted INTEGER NOT NULL DEFAULT 0)"""
+        )
         # 3.3.0'daki eski tablo varsa oyları taşı
         old = con.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='votes'").fetchone()
         if old:
@@ -135,6 +156,40 @@ def row_to_item(r, device):
     rid, dev, date, ate, stars, comment, ts = r
     return {"id": rid, "date": date, "ate": bool(ate), "stars": stars, "comment": comment,
             "ts": ts, "mine": dev == device}
+
+
+# ---------------- Uygulamanın son sürümü (GitHub Releases) ----------------
+_surum = None  # {"version", "url", "size", "sha256", "notes"}
+
+
+def surum_coz(j):
+    """GitHub'ın sürüm cevabından uygulamaya gereken bilgiyi çıkarır; APK yoksa None."""
+    m = re.match(r"^v?(\d+(?:\.\d+){1,3})$", str(j.get("tag_name", "")).strip())
+    if not m or j.get("draft") or j.get("prerelease"):
+        return None
+    for a in j.get("assets") or []:
+        if str(a.get("name", "")).lower().endswith(".apk") and a.get("state") == "uploaded":
+            digest = str(a.get("digest") or "")
+            return {"version": m.group(1), "url": a.get("browser_download_url", ""), "size": int(a.get("size") or 0),
+                    "sha256": digest[7:] if digest.startswith("sha256:") else "",
+                    "notes": str(j.get("body") or "").replace("\r", "")[:4000]}
+    return None
+
+
+def surum_dongusu():
+    global _surum
+    etag = None
+    while True:
+        try:
+            istek = urllib.request.Request(SURUM_URL, headers={"User-Agent": "MatKampusPuan/1"})
+            if etag:
+                istek.add_header("If-None-Match", etag)
+            with urllib.request.urlopen(istek, timeout=20) as r:
+                _surum = surum_coz(json.loads(r.read(2_000_000).decode("utf-8")))
+                etag = r.headers.get("ETag")
+        except Exception:
+            pass  # 304 (değişmedi) ya da GitHub'a ulaşılamadı: eldeki bilgi kalır
+        time.sleep(SURUM_ARALIK)
 
 
 # ---------------- IP başına basit hız sınırı (diske yazılmaz) ----------------
@@ -191,7 +246,19 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == PREFIX + "/health":
             return self.send(200, {"ok": True})
+        if self.path == PREFIX + "/sync":
+            return self.sync()
         self.send(404, {"error": "bulunamadi"})
+
+    def sync(self):
+        if not allowed(self.client_ip(), "sync"):
+            return self.send(429, {"error": "cok_fazla_istek"})
+        with db() as con:
+            rows = con.execute(
+                "SELECT id, title, body, kind, version, ts FROM announcements WHERE deleted=0 AND ts>? "
+                "ORDER BY id DESC LIMIT 5", (int(time.time()) - DUYURU_GUN * 86400,)).fetchall()
+        self.send(200, {"announcements": [dict(zip(("id", "title", "body", "kind", "version", "ts"), r)) for r in rows],
+                        "app": _surum})
 
     def do_POST(self):
         if self.path == PREFIX + "/query":
@@ -432,6 +499,7 @@ def main():
         with db() as con:
             n = con.execute("DELETE FROM reviews WHERE device=?", (sys.argv[2].lower(),)).rowcount
         return print(f"{n} kayıt silindi")
+    threading.Thread(target=surum_dongusu, daemon=True).start()
     srv = ThreadingHTTPServer((HOST, PORT), Handler)
     srv.daemon_threads = True
     print(f"Mat Kampüs puan ve yorum sunucusu {HOST}:{PORT} üzerinde çalışıyor (veritabanı: {DB})", flush=True)

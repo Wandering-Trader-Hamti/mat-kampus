@@ -41,5 +41,13 @@ python ~/matkampus-puan/puan.py geribildirim hepsi # bütün geri bildirimler
 | `POST /mk/v1/rate` | `{"device", "date", "dish", "ate": true, "stars": 1-5, "comment": "..."}` | `{"ok": true, "avg", "n", "c"}` |
 | `POST /mk/v1/reviews` | `{"dish", "device", "offset": 0, "limit": 15}` | ortalama, yıldız dağılımı, öne çıkanlar (`best`, `worst`) ve sayfalı `items` |
 | `POST /mk/v1/report` | `{"device", "id"}` | `{"ok": true}` |
+| `GET /mk/v1/sync` | | `{"announcements": [{"id", "title", "body", "kind", "version", "ts"}], "app": {"version", "url", "size", "sha256", "notes"}}` |
 
 `"delete": true` gönderilirse o cihazın o günkü kaydı silinir. `n` oy sayısı, `c` yorum sayısıdır.
+
+## Duyurular ve uygulama içi güncelleme
+
+- **Yeni sürüm:** APK'yı her zamanki gibi GitHub Releases'a yükle (etiket `v3.5.0` biçiminde, dosya `.apk`). Sunucu 5 dakikada bir GitHub'a bakar; uygulama yeni sürümü ana sayfada gösterir, APK'yı GitHub'dan indirip SHA-256 özetini karşılaştırır ve telefonun kurulum penceresini açar.
+- **Bildirim:** A33 panelindeki "Mat Kampüs'e bildirim gönder" kutusundan elle gönderilir. Duyurular `puanlar.db` içindeki `announcements` tablosunda durur ve 14 gün sonra artık dağıtılmaz.
+- Uygulama `sync`'i her açılışta ve kullanıcının Ayarlar'da seçtiği sıklıkla sorar (10 dk – 3 saat, varsayılan 15 dk); 3. parti bildirim servisi kullanılmaz. Pil tasarrufundaki telefonlarda bildirim daha geç düşebilir.
+- Güncelleme bildirimi yalnızca o sürümden eskisini kullananlara gösterilir.

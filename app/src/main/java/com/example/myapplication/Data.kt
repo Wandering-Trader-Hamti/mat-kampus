@@ -55,6 +55,8 @@ data class Settings(
     val tourDone: Boolean = false,
     val lastSeenVersion: Int = 0,
     val newsNotif: Boolean = true,
+    val appNotif: Boolean = true, // geliştiricinin gönderdiği duyuru ve güncelleme bildirimleri
+    val appCheckMin: Int = 15, // bu bildirimler kaç dakikada bir kontrol edilsin
     val navStyle: Int = 0, // 0 alt menü, 1 yan (hamburger) menü
     val mealNotif: Boolean = true,
     val mealLunch: Boolean = true,
@@ -217,7 +219,7 @@ object Store {
         .put("customAccent", s.customAccent).put("refreshMenu", s.refreshMenu)
         .put("refreshWeather", s.refreshWeather).put("refreshNews", s.refreshNews)
         .put("favNotif", s.favNotif).put("swipeNav", s.swipeNav).put("tourDone", s.tourDone)
-        .put("lastSeenVersion", s.lastSeenVersion).put("newsNotif", s.newsNotif)
+        .put("lastSeenVersion", s.lastSeenVersion).put("newsNotif", s.newsNotif).put("appNotif", s.appNotif).put("appCheckMin", s.appCheckMin)
         .put("mealNotif", s.mealNotif).put("mealLunch", s.mealLunch)
         .put("mealDinner", s.mealDinner).put("mealLeadMin", s.mealLeadMin)
         .put("weatherNotif", s.weatherNotif).put("weatherTime", s.weatherTime)
@@ -248,6 +250,8 @@ object Store {
                 tourDone = o.optBoolean("tourDone", d.tourDone),
                 lastSeenVersion = o.optInt("lastSeenVersion", d.lastSeenVersion),
                 newsNotif = o.optBoolean("newsNotif", d.newsNotif),
+                appNotif = o.optBoolean("appNotif", d.appNotif),
+                appCheckMin = o.optInt("appCheckMin", d.appCheckMin),
                 navStyle = o.optInt("navStyle", d.navStyle),
                 mealNotif = o.optBoolean("mealNotif", d.mealNotif),
                 mealLunch = o.optBoolean("mealLunch", d.mealLunch),

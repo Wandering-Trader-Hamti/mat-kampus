@@ -55,6 +55,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.example.myapplication.AppNews
 import com.example.myapplication.MenuRepo
 import com.example.myapplication.NewsRepo
 import com.example.myapplication.R
@@ -386,6 +387,39 @@ fun SettingsScreen(onBack: () -> Unit, onReplayTour: () -> Unit) {
                 Notifier.show(ctx, Notifier.CH_EXAM, 999, "Test bildirimi", "Bildirimler çalışıyor.")
                 Toast.makeText(ctx, "Bildirim gönderildi", Toast.LENGTH_SHORT).show()
             }) { Text("Test bildirimi gönder") }
+        }
+
+        SectionCard("Uygulama güncellemesi", Ic.REFRESH) {
+            UpdateSettings()
+            HorizontalDivider()
+            SwitchRow(
+                "Mat Kampüs bildirimleri",
+                "Yeni sürüm çıkınca ya da önemli bir haber olunca bildir",
+                s.appNotif
+            ) { v ->
+                update { it.copy(appNotif = v) }
+                AppNews.schedule(ctx)
+            }
+            if (s.appNotif) {
+                Text("Kaç dakikada bir kontrol edilsin?", style = MaterialTheme.typography.bodyMedium)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    AppNews.CHECK_OPTIONS.forEach { m ->
+                        FilterChip(
+                            selected = s.appCheckMin == m,
+                            onClick = {
+                                update { it.copy(appCheckMin = m) }
+                                AppNews.schedule(ctx, m)
+                            },
+                            label = { Text(if (m < 60) "$m dk" else "${m / 60} saat") }
+                        )
+                    }
+                }
+                Text(
+                    "Yeni haberler genelde bu süre içinde bildirim olarak gelir. Sık kontrol biraz daha fazla pil harcar.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
 
         BackupCard()

@@ -34,6 +34,27 @@ fun parseNote(n: String): Pair<NoteKind, String> {
 
 val CHANGELOG = listOf(
     Release(
+        43, "3.4.2", "23 Aralık 2026", listOf(
+            "[yeni] Mat Kampüs bildirimlerinin kaç dakikada bir kontrol edileceğini seçebilirsin: 10 dk, 15 dk, 30 dk, 1 saat ya da 3 saat (Ayarlar → Uygulama güncellemesi)",
+            "[düzeltme] Bildirimler telefon uykudayken de, uygulamayı açmadan geliyor"
+        )
+    ),
+    Release(
+        42, "3.4.1", "23 Aralık 2026", listOf(
+            "[yeni] Uygulama artık kendi içinden güncelleniyor: yeni sürüm çıkınca ana sayfada görünür, \"Güncelle\"ye basman yeter",
+            "[yeni] Yeni sürüm ve önemli haberler bildirim olarak geliyor (Ayarlar → Uygulama güncellemesi'nden kapatabilirsin)"
+        )
+    ),
+    Release(
+        41, "3.4.0", "23 Aralık 2026", listOf(
+            "[yeni] Alerjenler artık adıyla yazıyor (Gluten, Süt, Yumurta…); Yemek sayfasındaki \"Alerjen listesi\" bütün kodları açıklıyor",
+            "[yeni] City'de yıldıza göre sıralama ve yıldız filtresi (puanlananlar, 3 ve üstü, 4 ve üstü)",
+            "[yeni] Yemek kartlarında Mat Kampüs ortalaması yıldız çubuğuyla görünüyor; solda \"Senin değerlendirmen\" yazıyor",
+            "[güncelleme] Yemek puanları kaç olursa olsun sarı; Mat Kampüs yıldızları büyük, yemekhane sitesinin puanı küçük",
+            "[güncelleme] Yemek sayfasında ve \"Bugün\" widget'ında yemek yazıları büyüdü"
+        )
+    ),
+    Release(
         40, "3.3.4", "21 Aralık 2026", listOf(
             "[güncelleme] \"Bugün\" widget'ı: menü sığmayınca yemekler yan yana yazılmıyor, yazı boyutu küçülüyor",
             "[yeni] Geri bildirimde \"Cihaz ve sürüm bilgisini ekle\" düğmesi: basarsan bilgi mesajına eklenir, basmazsan cihaz bilgisi gönderilmez"

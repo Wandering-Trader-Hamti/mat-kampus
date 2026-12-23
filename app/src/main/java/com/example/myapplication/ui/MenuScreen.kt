@@ -26,6 +26,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -47,6 +48,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.myapplication.ALLERGENS
+import com.example.myapplication.allergenLabel
 import com.example.myapplication.Dish
 import com.example.myapplication.GUN_KISA
 import com.example.myapplication.FOOD_COURTS
@@ -102,6 +106,8 @@ fun MenuScreen() {
     val swipe = Store.settings.swipeNav
     val dates = remember(today) { (-3..20).map { today.plusDays(it.toLong()) } }
     val rowState = rememberLazyListState(initialFirstVisibleItemIndex = 2)
+    var showAllergens by remember { mutableStateOf(false) }
+    if (showAllergens) AllergenDialog { showAllergens = false }
 
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.padding(start = 16.dp, end = 12.dp, top = 16.dp)) {
@@ -346,16 +352,18 @@ fun MenuScreen() {
                         }
                         item {
                             val kcal = service.dishes.sumOf { it.kcal }
-                            if (kcal > 0) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    AppIcon(Ic.FLAME, size = 15.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                if (kcal > 0) {
+                                    AppIcon(Ic.FLAME, size = 17.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                     Spacer(Modifier.width(6.dp))
                                     Text(
-                                        "Toplam $kcal kcal (ekmek hariç)",
-                                        style = MaterialTheme.typography.bodySmall,
+                                        "Toplam $kcal kcal",
+                                        style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
+                                Spacer(Modifier.weight(1f))
+                                TextButton(onClick = { showAllergens = true }) { Text("Alerjen listesi") }
                             }
                         }
                         items(service.dishes.size) { i -> DishCard(service.dishes[i], key, first = i == 0) }
@@ -363,8 +371,8 @@ fun MenuScreen() {
                 }
                 item {
                     Text(
-                        "Sağ üstteki puan yemekhane sitesinin puanıdır: (sayı) o günün oy sayısı, ~ aynı yemeğin geçmiş ortalaması. " +
-                            "Alttaki yıldızlar Mat Kampüs puanıdır: yemeğe dokunarak puan ver, yorum yaz ve başkalarının yorumlarını oku; aşağı çekerek puanları yenile. " +
+                        "Sağ üstteki küçük puan yemekhane sitesinin puanıdır: (sayı) o günün oy sayısı, ~ aynı yemeğin geçmiş ortalaması. " +
+                            "Alttaki büyük yıldızlardan soldaki senin puanın, sağdaki Mat Kampüs ortalamasıdır: yemeğe dokunarak puan ver, yorum yaz ve başkalarının yorumlarını oku; aşağı çekerek puanları yenile. " +
                             "Bugünün ve son 7 günün yemeklerini puanlayabilirsin.\n" +
                             "Kalbe dokunarak yemeği favorilere ekleyebilirsin; favorin menüye girdiğinde bildirim gelir.\n" +
                             "Kalorilere ekmek dahil değildir. Kaynak: beslenme.hacettepe.edu.tr",
@@ -423,6 +431,42 @@ private fun MealEatBar(mealName: String, mainDish: String) {
     }
 }
 
+/** Alerjen kodlarının ne anlama geldiği */
+@Composable
+private fun AllergenDialog(onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Alerjen listesi") },
+        text = {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                items(ALLERGENS) { a ->
+                    Row {
+                        Text(
+                            a.code,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.width(28.dp)
+                        )
+                        Column(Modifier.weight(1f)) {
+                            Text(a.short, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                            Text(a.full, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+                item {
+                    Text(
+                        "Kaynak: beslenme.hacettepe.edu.tr. Alerjin varsa yemekhane görevlisine de sor.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Kapat") } }
+    )
+}
+
 @Composable
 private fun InfoText(text: String) {
     Text(
@@ -454,28 +498,28 @@ private fun DishCard(d: Dish, date: String, first: Boolean = false) {
                 if (d.category != "KAHVALTI") {
                     Text(
                         d.category.lowercase(Locale("tr")).replaceFirstChar { it.titlecase(Locale("tr")) },
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
                 Text(
                     d.name,
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp),
                     fontWeight = if (d.isMain) FontWeight.Bold else FontWeight.SemiBold
                 )
                 val extra = buildList {
                     if (d.kcal > 0) add("${d.kcal} kcal")
-                    if (d.allergens.isNotEmpty()) add("Alerjen: " + d.allergens.joinToString(", "))
+                    if (d.allergens.isNotEmpty()) add("Alerjen: " + d.allergens.joinToString(", ") { allergenLabel(it) })
                 }
                 if (extra.isNotEmpty()) {
                     Text(
-                        extra.joinToString(" · "),
-                        style = MaterialTheme.typography.bodySmall,
+                        extra.joinToString("\n"),
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
-            RatingText(d, date)
+            RatingText(d, date, small = true)
             val fav = Store.isFavorite(d.name)
             IconButton(onClick = { Store.toggleFavorite(d.name) }) {
                 AppIcon(

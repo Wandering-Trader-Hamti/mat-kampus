@@ -27,6 +27,35 @@ data class Dish(
         }
 }
 
+/**
+ * Yemekhane sitesindeki "Alerjen Maddeleri Listesi" (beslenme.hacettepe.edu.tr).
+ * short: yemek kartında görünen kısa ad, full: listedeki açıklama
+ */
+data class Allergen(val code: String, val short: String, val full: String)
+
+val ALLERGENS = listOf(
+    Allergen("A", "Gluten", "Gluten içeren tahıllar: buğday, çavdar, arpa, yulaf veya bunların hibrit türleri ve ürünleri"),
+    Allergen("B", "Kabuklu deniz ürünü", "Kabuklular (karides, yengeç, ıstakoz gibi) ve ürünleri"),
+    Allergen("C", "Yumurta", "Yumurta ve yumurta ürünleri"),
+    Allergen("D", "Süt", "Süt ve süt ürünleri (laktoz dahil)"),
+    Allergen("E", "Balık", "Balık ve balık ürünleri"),
+    Allergen("F", "Hardal", "Hardal ve hardal ürünleri"),
+    Allergen("G", "Yer fıstığı", "Yer fıstığı ve yer fıstığı ürünleri"),
+    Allergen("H", "Soya", "Soya fasulyesi ve soya fasulyesi ürünleri"),
+    Allergen("İ", "Kereviz", "Kereviz ve kereviz ürünleri"),
+    Allergen("J", "Acı bakla", "Acı bakla ve acı bakla ürünleri"),
+    Allergen("K", "Sert kabuklu yemiş", "Badem, fındık, ceviz, kaju, pikan cevizi, Brezilya fındığı, Antep fıstığı, macadamia ve ürünleri"),
+    Allergen("L", "Sülfit", "Kükürt dioksit ve sülfitler (10 mg/kg veya 10 mg/L'den fazla olanlar)"),
+    Allergen("M", "Yumuşakça", "Yumuşakçalar (midye, kalamar, ahtapot gibi) ve ürünleri"),
+    Allergen("N", "Susam", "Susam tohumu ve susam tohumu ürünleri")
+)
+
+/** "A" -> "Gluten (A)"; listede olmayan kod olduğu gibi yazılır */
+fun allergenLabel(code: String): String {
+    val c = code.trim().let { if (it == "I" || it == "i") "İ" else it }
+    return ALLERGENS.firstOrNull { it.code == c }?.let { "${it.short} (${it.code})" } ?: code
+}
+
 data class Service(val time: String, val dishes: List<Dish>)
 
 data class DayMenu(val date: String, val fetchedAt: Long, val services: Map<String, Service>) {

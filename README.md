@@ -36,7 +36,7 @@
 2. Dosyayı aç. Telefon "bilinmeyen kaynaklardan yükleme" izni isterse ver.
 3. Play Protect "tanınmayan uygulama" uyarısı gösterebilir; uygulama Play Store'da olmadığı için normaldir, **Yine de yükle** de.
 
-Güncellemeler aynı şekilde, eski sürümün üzerine kurulur; verilerin silinmez. Yine de güncellemeden önce **Ayarlar → Yedekleme → Yedek oluştur** önerilir.
+3.4.1'den sonraki sürümler uygulamanın içinden güncellenir: yeni sürüm çıkınca ana sayfadaki **Güncelle**'ye bas (ya da **Ayarlar → Uygulama güncellemesi**). Daha eski bir sürümden geçerken APK'yı bir kez buradan indirip üzerine kur; verilerin silinmez. Yine de güncellemeden önce **Ayarlar → Yedekleme → Yedek oluştur** önerilir.
 
 ## Gizlilik
 

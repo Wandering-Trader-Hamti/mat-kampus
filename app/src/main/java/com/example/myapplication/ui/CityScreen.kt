@@ -3,7 +3,9 @@
 package com.example.myapplication.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -41,6 +43,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.myapplication.CityItem
 import com.example.myapplication.Budget
 import android.widget.Toast
@@ -53,10 +56,17 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import com.example.myapplication.ui.theme.FavColor
+import com.example.myapplication.ui.theme.Gold
 import java.text.Collator
 import java.util.Locale
 
-private val SORTS = listOf("Restorana göre", "Ucuzdan pahalıya", "Pahalıdan ucuza", "A'dan Z'ye")
+private val SORTS = listOf("Restorana göre", "Ucuzdan pahalıya", "Pahalıdan ucuza", "A'dan Z'ye", "En yüksek yıldız", "En düşük yıldız")
+
+/** Düğmelerin ekrandaki sırası (SORTS sırası) */
+private val SORT_ORDER = listOf(0, 4, 5, 1, 2, 3)
+
+/** Yıldız filtresi: (görünen ad, en az ortalama); 0 = filtre yok. Puanlanmamış yemek hiçbir filtreye girmez */
+private val STAR_FILTERS = listOf("Hepsi" to 0.0, "Puanlananlar" to 0.1, "3 ve üstü" to 3.0, "4 ve üstü" to 4.0)
 private val MINOR = setOf("icecek", "ekstra")
 
 private sealed interface CityRow {
@@ -73,6 +83,7 @@ fun CityScreen(place: String) {
     var query by rememberSaveable { mutableStateOf("") }
     var rest by rememberSaveable { mutableStateOf<String?>(null) }
     var sort by rememberSaveable { mutableStateOf(0) }
+    var minStar by rememberSaveable { mutableStateOf(0) } // STAR_FILTERS sırası
     var showFilters by rememberSaveable { mutableStateOf(false) }
     var hideMinor by rememberSaveable { mutableStateOf(true) }
     var onlyFav by rememberSaveable { mutableStateOf(false) }
@@ -97,8 +108,15 @@ fun CityScreen(place: String) {
     val collator = remember { Collator.getInstance(tr) }
     val q = query.trim().lowercase(tr)
     val wantsMinor = tags.any { it in MINOR }
+    // Yemeklerin Mat Kampüs ortalamaları (yalnızca puanı olanlar)
+    val ratings = Ratings.agg
+    val stars = remember(CityRepo.items, ratings) {
+        CityRepo.items.mapNotNull { i -> Ratings.aggFor(Ratings.cityKey(i.rest, i.name))?.takeIf { it.n > 0 }?.let { i to it } }.toMap()
+    }
+    val minAvg = STAR_FILTERS[minStar].second
     val filtered = CityRepo.items.filter {
         it.rest in restNames &&
+            (minAvg == 0.0 || (stars[it]?.avg ?: 0.0) >= minAvg) &&
             (rest == null || it.rest == rest) &&
             (!onlyFav || CityRepo.isFav(it)) &&
             tags.all { t -> t in it.tags } &&
@@ -121,6 +139,13 @@ fun CityScreen(place: String) {
         }
         1 -> filtered.sortedWith(compareBy<CityItem> { it.price }.thenBy<CityItem, String>(collator) { it.name }).map { CityRow.Food(it) }
         2 -> filtered.sortedWith(compareByDescending<CityItem> { it.price }.thenBy<CityItem, String>(collator) { it.name }).map { CityRow.Food(it) }
+        // Puanlanmamışlar her iki yönde de sonda; eşit puanda çok oy alan önce
+        4, 5 -> filtered.sortedWith(
+            compareBy<CityItem> { it !in stars }
+                .thenBy { (stars[it]?.avg ?: 0.0) * (if (sort == 4) -1 else 1) }
+                .thenByDescending { stars[it]?.n ?: 0 }
+                .thenBy<CityItem, String>(collator) { it.name }
+        ).map { CityRow.Food(it) }
         else -> filtered.sortedWith(compareBy<CityItem, String>(collator) { it.name }).map { CityRow.Food(it) }
     }
 
@@ -192,9 +217,20 @@ fun CityScreen(place: String) {
                     Spacer(Modifier.width(6.dp))
                     Text("Sırala", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    SORTS.forEachIndexed { i, s ->
-                        FilterChip(selected = sort == i, onClick = { sort = i }, label = { Text(s) })
+                // Tek satır, yana kaydırılır: filtreler ekranı kaplamasın
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    SORT_ORDER.forEach { i ->
+                        FilterChip(selected = sort == i, onClick = { sort = i }, label = { Text(SORTS[i]) })
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    AppIcon(Ic.STAR, size = 16.dp, tint = Gold)
+                    Spacer(Modifier.width(6.dp))
+                    Text("Mat Kampüs yıldızı", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    STAR_FILTERS.forEachIndexed { i, (label, _) ->
+                        FilterChip(selected = minStar == i, onClick = { minStar = i }, label = { Text(label) })
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -242,6 +278,7 @@ fun CityScreen(place: String) {
             item {
                 Text(
                     if (onlyFav && CityRepo.favs.isEmpty()) "Henüz favorin yok. Beğendiğin yemeklerin yanındaki kalbe dokun."
+                    else if (minStar > 0) "Bu yıldız filtresine uyan yemek yok. \"Hepsi\"ni seçebilir ya da yemeklere ilk puanı sen verebilirsin."
                     else "Aradığın yemek bulunamadı. Filtreleri temizlemeyi dene.",
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -404,17 +441,17 @@ private fun FoodCard(
                 if (showRest) {
                     Text(
                         "${item.rest} · ${item.section}",
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
-                Text(item.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                Text(item.name, style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp), fontWeight = FontWeight.SemiBold)
                 if (item.desc.isNotEmpty()) {
-                    Text(item.desc, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(item.desc, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 val tagText = item.tags.filter { t -> t != "ekstra" }.joinToString(" · ") { t -> CityRepo.tagName(t) }
                 if (tagText.isNotEmpty()) {
-                    Text(tagText, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(tagText, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             Spacer(Modifier.width(8.dp))

@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -43,6 +44,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.myapplication.AppNews
 import com.example.myapplication.GUN
 import com.example.myapplication.MenuRepo
 import com.example.myapplication.NewsRepo
@@ -87,6 +89,8 @@ fun HomeScreen(onNavigate: (Int) -> Unit, onSettings: () -> Unit) {
                 IconButton(onClick = onSettings, modifier = Modifier.tourTarget("settings")) { AppIcon(Ic.SETTINGS) }
             }
         }
+        AppNews.homeUpdate?.let { r -> item(key = "update") { UpdateCard(r) } }
+        items(AppNews.homeAnnouncements, key = { "ann${it.id}" }) { AnnouncementCard(it) }
         item { Box(Modifier.tourTarget("weather")) { WeatherCard(today, now.hour) } }
         item { TodayClasses(today, nowMin) { onNavigate(1) } }
         item { TodayMeal(today, nowMin) { onNavigate(2) } }
